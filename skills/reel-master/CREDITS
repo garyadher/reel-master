@@ -1,0 +1,5 @@
+Picture: drawn in code. Paper renderer (lib.js, paper.js, post.js, stage.js) adapted from the Lemo-Opuscar Paper-cut Lightbox demo, MIT, Copyright (c) 2026 SecondFirst Pty Ltd, trading as LemoLab. three.js, MIT.
+Music and sound effects: original, synthesised by score.py (helpers from Lemo-Opuscar core/audio, MIT).
+Narration: Kokoro TTS, Kokoro-82M v1.0, Apache License 2.0 (computer-generated voice).
+Fonts: Abril Fatface (TypeTogether), Playfair Display (Claus Eggers Sorensen), SIL Open Font License 1.1.
+Pixel effects, when used: pixelfx, MIT, Copyright (c) 2026 Patch, Copyright (c) 2026 Hugo Duprez.

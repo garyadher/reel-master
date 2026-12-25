@@ -1,0 +1,12 @@
+{
+ "slug": "quote", "look": "night-teal", "scene": "library", "desk": "quill", "particles": "dust", "mood": "tender", "cover": 1.0,
+ "voice": {"id": "bm_george", "speed": 1.05},
+ "items": [
+  {"at": 0, "to": 3.6, "slot": "top", "lines": ["The best", "!first line", "in fiction?"], "say": "The best first line in fiction?"},
+  {"kind": "hero", "hero": "book", "at": 0, "to": 15.2, "y": -0.06, "in": "rise", "out": "fall"},
+  {"kind": "card", "at": 4.4, "to": 11.6, "slot": "upper", "in": "unfold", "out": "lift", "lines": ["“It was the best", "of times, it was the", "worst of times.”", "~Charles Dickens, 1859"], "say": "It was the best of times, it was the worst of times."},
+  {"at": 12.2, "to": 15.2, "slot": "top", "in": "pop", "chime": true, "lines": ["Beat that.", "!Your turn"], "say": "Beat that. Your turn."}
+ ],
+ "caption": "\"It was the best of times, it was the worst of times.\" Charles Dickens, A Tale of Two Cities 📖\n\nWhat is the best first line you have ever read? Tell me in the comments 👇\n\n#charlesdickens #ataleoftwocities #bookstagram #bookreels #classicbooks #firstlines #booklover #bookish #bookquotes #readingcommunity #amreading",
+ "sources": "Charles Dickens, A Tale of Two Cities (1859), Project Gutenberg #98"
+}

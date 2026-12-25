@@ -1,0 +1,14 @@
+{
+ "slug": "clues", "look": "snow-dawn", "scene": "sea", "desk": "none", "particles": "snow", "mood": "adventure", "cover": 1.0,
+ "voice": {"id": "bm_george", "speed": 1.12},
+ "items": [
+  {"at": 0, "to": 3.6, "slot": "top", "lines": ["Name the book", "!in 3 clues"], "say": "Name the book in three clues."},
+  {"kind": "hero", "hero": "ship", "at": 0, "to": 12, "y": -0.077, "depth": -0.08, "in": "rise", "out": "fall", "scale": 1.3},
+  {"at": 4, "to": 6.3, "slot": "top", "in": "right", "out": "left", "lines": ["1. A captain", "with one leg"], "say": "A captain with one leg."},
+  {"at": 6.8, "to": 9.1, "slot": "top", "in": "right", "out": "left", "lines": ["2. A gold coin", "on the mast"], "say": "A gold coin on the mast."},
+  {"at": 9.6, "to": 12, "slot": "top", "in": "right", "out": "left", "lines": ["3. Only one man", "comes home"], "say": "Only one man comes home."},
+  {"kind": "card", "at": 13, "to": 15.2, "slot": "upper", "in": "slam", "lines": ["Got it?", "!Comment it"], "say": "Got it? Comment it.", "say_at": 12.8}
+ ],
+ "caption": "Three clues, one classic. 🌊\n\nWhich book is it? Tell me in the comments 👇\n\n#guessthebook #bookquiz #bookstagram #bookreels #classicbooks #bookish #booklover #booktrivia #seastories #readingcommunity #amreading",
+ "sources": "Herman Melville, Moby-Dick (1851), Project Gutenberg #2701"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "reel-master",
+  "description": "10-second vertical reels from one short script file.",
+  "owner": { "name": "garyadher" },
+  "plugins": [{ "name": "reel-master", "source": "./", "description": "Make a finished 10-second vertical reel from one short script file.", "category": "video" }]
+}

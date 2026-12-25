@@ -1,0 +1,8 @@
+{
+  "name": "reel-master",
+  "version": "1.0.0",
+  "description": "Turn one short script file into a finished 10-second vertical reel: paper-cut visuals, original score, narration, seamless loop and quality checks.",
+  "author": { "name": "garyadher" },
+  "license": "MIT",
+  "keywords": ["reels", "shorts", "tiktok", "video", "motion-graphics", "claude-code", "skill"]
+}

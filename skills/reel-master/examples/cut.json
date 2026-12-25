@@ -1,0 +1,20 @@
+{
+ "slug": "cut",
+ "look": "night-teal",
+ "scene": "city",
+ "desk": "books",
+ "mood": "sly",
+ "hush": [6, 9],
+ "cover": 1.0,
+ "voice": {"id": "bm_george", "speed": 1.1},
+ "items": [
+  {"at": 0, "to": 3.8, "slot": "top", "lines": ["Sherlock Holmes", "!NEVER", "said this"], "say": "Sherlock Holmes never said this."},
+  {"kind": "card", "at": 0, "to": 11.8, "slot": "mid", "y": -0.025, "out": "lift", "cut": {"at": 9, "after": 1}, "lines": ["“Elementary,", "my dear Watson.”"]},
+  {"at": 4.3, "to": 8.4, "slot": "top", "lines": ["60 stories."], "y": 0.095, "say": "Sixty stories.", "say_at": 4.2},
+  {"kind": "stamp", "at": 6, "to": 8.4, "y": 0.052, "rot": 0.06, "lines": ["0 times."], "say": "Zero times.", "say_at": 6.3},
+  {"at": 9.4, "to": 11.8, "slot": "top", "lines": ["What he", "said was:"], "say": "What he said was: Elementary.", "say_at": 8.6},
+  {"at": 12.5, "to": 15.2, "slot": "top", "in": "pop", "chime": true, "lines": ["Send this to a", "!WATSON"], "say": "Send this to a Watson."}
+ ],
+ "caption": "Sherlock Holmes never said \"Elementary, my dear Watson.\" Not once in Conan Doyle's 60 stories. 🔍\n\nWhich famous line did you have wrong all these years? Tell me in the comments 👇\n\n#sherlockholmes #arthurconandoyle #bookstagram #bookreels #classicbooks #mysterybooks #detectivefiction #booklover #bookish #booktrivia #readingcommunity #amreading",
+ "sources": "Checked against the nine Holmes books on Project Gutenberg; \"Elementary,\" said he: The Crooked Man (1893)"
+}
