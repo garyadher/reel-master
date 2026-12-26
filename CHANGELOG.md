@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0 (2026-12-26)
+- `references/photos.md`: reels about a real person with free, credited photos, one steady narrator and little-known facts.
+- `"max": 48` for a longer tribute, `"one_voice": true` for one narrator.
+- New transition `leak` (warm light flare) and music mood `gramophone`.
+- A 3D object at zero size no longer stops the render.
+
 ## 2.2.0 (2026-12-25)
 - `references/attention.md`: how to stop the scroll, hold people to the end and give a reason to follow. `draft` checks the opening, the plan and the ending; `build` checks that every word of the opening line is understood.
 - `style.finish`: light, glow, surface and colour on every frame (film, paper, candle, neon, clean).

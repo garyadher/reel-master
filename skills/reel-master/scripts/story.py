@@ -43,6 +43,7 @@ def record(D):
     return o
 def sync(D):
     for f in('kit.js','finish.js','d3.js','three.module.min.js','objects.js','quiz.js','index.html')+(('scenes.js','my_objects.js') if STUDIO else ()):shutil.copy(KIT/f,D/f)
+    if (KIT/'photo_scenes.js').exists() and json.load(open(D/'story.json')).get('photo_reel'):shutil.copy(KIT/'photo_scenes.js',D/'scenes.js')   # real photos of a public figure
     read_whole(D)
     shutil.copytree(KIT/'fonts',D/'fonts',dirs_exist_ok=True);(D/'out').mkdir(exist_ok=True)
 def sheet(D,ts,name,w=300,cols=6):
@@ -89,9 +90,10 @@ def attention(J,V):
     return c
 def checks(D):
     V=json.load(open(D/'vo/words.json'));J=json.load(open(D/'story.json'));dur=V[-1]['end']+J.get('tail',1.4);c=[]
-    if not 15<=dur<=30.05:c.append(f'length {dur:.1f}s, aim for 15-30')
+    top=J.get('max',30)
+    if not 15<=dur<=top+.05:c.append(f'length {dur:.1f}s, aim for 15-{top}')
     sp_=[l.get('speed',1.15) for l in J['lines']];pi=[l.get('pitch',0) for l in J['lines']]
-    if len({l.get('feel') for l in J['lines']})<3 and (len(set(sp_))<3 or max(pi)-min(pi)<1):c.append('voice direction is flat: vary speed, pitch and gap between lines')
+    if not J.get('one_voice') and len({l.get('feel') for l in J['lines']})<3 and (len(set(sp_))<3 or max(pi)-min(pi)<1):c.append('voice direction is flat: vary speed, pitch and gap between lines')
     wps=sum(len(l['say'].split()) for l in J['lines'])/dur
     if wps>3.5:c.append(f'{wps:.1f} words a second is a rush: cut words, do not speed up')
     if not STUDIO:c+=attention(J,V)
@@ -122,18 +124,18 @@ def build(D,keep):
     sync(D);J=json.load(open(D/'story.json'));out=D/(J['slug']+'.mp4')
     if not keep or not (D/'vo/words.json').exists():record(D)
     dur,I,c=checks(D)
-    if not 15<=dur<=30.05:sys.exit(f'STOP: {dur:.1f}s. Every video must be 15 to 30 seconds. Change the words and draft again.')
+    if not 15<=dur<=J.get('max',30)+.05:sys.exit(f"STOP: {dur:.1f}s. This video must be 15 to {J.get('max',30)} seconds. Change the words and draft again.")
     with cf.ThreadPoolExecutor(2) as ex:
         a=ex.submit(run,PY,KIT/'score.py',D);b=ex.submit(run,'node','core/render/video.mjs',D,'--size','1440x2560','--fps','30','--workers',os.environ.get('WORKERS','5'),'--out',D/'out/video.mp4');a.result();b.result()
     run('sh','core/render/mux.sh',D/'out/video.mp4',D/'out/mix.wav',D/'out/master.mp4','30','0')
-    run('ffmpeg','-v','error','-y','-i',D/'out/master.mp4','-c:v','libx264','-preset','fast','-crf','20','-maxrate','20M','-bufsize','40M','-vf','scale=out_range=tv:out_color_matrix=bt709,format=yuv420p','-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','copy','-movflags','+faststart',out)
+    run('ffmpeg','-v','error','-y','-i',D/'out/master.mp4','-c:v','libx264','-preset','fast','-crf','20','-maxrate','15M' if dur>31 else '20M','-bufsize','30M' if dur>31 else '40M','-vf','scale=out_range=tv:out_color_matrix=bt709,format=yuv420p','-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','copy','-movflags','+faststart',out)
     for f in('video.mp4','master.mp4'):(D/'out'/f).unlink()
     verify(D,dur,I,c)
 def verify(D,dur,I,c):
     J=json.load(open(D/'story.json'));out=D/(J['slug']+'.mp4');R=[];ok=lambda n,v,d:R.append(f"{'PASS' if v else 'FAIL'} {n}: {d}")
     def probe():
         p=json.loads(sp.run(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(out)],capture_output=True,text=True).stdout);v=p['streams'][0];d=float(p['format']['duration']);mb=int(p['format']['size'])/1e6
-        ok('format',(v['width'],v['height'],v['r_frame_rate'])==(1440,2560,'30/1') and 15<=d<=30.1 and mb<95,f"{v['width']}x{v['height']} {d:.1f}s {mb:.0f} MB")
+        ok('format',(v['width'],v['height'],v['r_frame_rate'])==(1440,2560,'30/1') and 15<=d<=J.get('max',30)+.1 and mb<95,f"{v['width']}x{v['height']} {d:.1f}s {mb:.0f} MB")
     def loud():
         q=run('ffmpeg','-hide_banner','-i',out,'-af','ebur128=peak=true','-vn','-f','null','-');i=float(re.findall(r'I:\s+(-[\d.]+)',q)[-1]);p=float(re.findall(r'Peak:\s+(-?[\d.]+)',q)[-1]);ok('loudness',abs(i+14)<1.1 and p<-.9,f'{i} LUFS, peak {p}')
     def black():

@@ -11,7 +11,7 @@ You write two short files: `story.json` (words, voice, sounds) and `scenes.js` (
 
 A constant background, one text motion and one tone of voice make every reel feel the same. So the picture changes with every thought, each line is voiced differently, and each reel gets its own art style.
 
-**Length rule: every video is 15 to 30 seconds.** `build` and `photo` refuse anything else.
+**Length rule: every video is 15 to 30 seconds.** `build` and `photo` refuse anything else, unless `story.json` sets `"max"` (photo tributes, 48).
 
 **Motion rule: something new happens about once a second, inside pictures as well as between them.** A drawn picture with only a slow zoom counts as still. Read `references/motion.md` before writing scenes: it has the `mo.*` tools and the transitions.
 
@@ -50,11 +50,13 @@ Before starting, look at the last few projects and change **all** of these: art 
 - Within a reel, change the framing too: wide, close-up, overhead, big type, object on a plain field.
 
 ## story.json
-Top: `slug`, `strategy`, `voice` (Kokoro id: am_fenrir, am_puck, am_michael, af_heart, bf_emma, bf_isabella, bm_george, bm_lewis), `mood` (drive = modern beat, noir, epic, flirty, deep, parlour, arcade, wonder, low, hope, joy), `key`, `tail` (seconds after the last word, 1.4), `style`, `lines`, `caption`, `sources`.
+Top: `slug`, `strategy`, `voice` (Kokoro id: am_fenrir, am_puck, am_michael, af_heart, bf_emma, bf_isabella, bm_george, bm_lewis), `mood` (drive = modern beat, noir, epic, flirty, deep, parlour, arcade, wonder, low, hope, joy, gramophone), `key`, `tail` (seconds after the last word, 1.4), `style`, `lines`, `caption`, `sources`.
 `style`: `finish` (film, paper, candle, neon, clean), `cap` (duo = small plain words with big italic key words, pop, serif, tape, type, block), `punch` (zoom kick on each cut, 0.05), `ink`, `key` (highlight), `edge`, `y` (1470), `px`, `grain`, `mottle`.
 Each line: `id`, `say`, `speed` (0.95-1.2), `pitch` (semitones, -1.5 to 1), `gap` (silence after), `cap` (`"first bit|*key* word"`, 2-4 words a chunk, `null` to hide), `capY`, `music` (0-1, drop it for a quiet beat), `voice` (another speaker), `feel`, `mood` (the music changes here and stays), `vol` (0.85-1), `capStyle` (`{ink,key,edge}` for one line, when its background is dark), `fx`.
 `fx`: `["hit", 0]` seconds into the line, or `["hit", "word"]`. Names: hit, whoosh, paper, pop, tick, clock, ding, stab, sting, chime, pen, splash, rumble, wind, fire, blip, power, buzz, glass, heart, riser (ends on the moment), roll (counter), coin, stamp, rip, down. Transitions add their own quiet sound.
-Vary speed, pitch and gap from line to line: that is what stops the voice sounding flat.
+Vary speed, pitch and gap from line to line: that is what stops the voice sounding flat. Exception: a tribute to a real person keeps one steady voice.
+
+**A real person, with photos** (footballer, singer, about 45 s): read `references/photos.md`.
 
 **Emotion.** `feel` reshapes the melody of one line: flat, sad, tender, curious, spark, excited, peak, awe, tense, happy, warm. For a personal story, plan an arc and move everything together: sad lines slow (0.88) with long gaps and `"mood":"low"`, curious `hope`, excited 1.1 and `drive`, a silent beat (`"music":0`) before the payoff, then happy and `joy`; let the colours go from grey to bright too. Use `feel` instead of `pitch`, not both. Keep neighbouring lines in the same family so it sounds like one person. Reword anything the checker mishears.
 

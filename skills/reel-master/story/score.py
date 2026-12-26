@@ -29,6 +29,10 @@ M={'noir':(112,50,[(0,3,7),(0,3,8),(5,8,12),(7,10,13)],(0,3,5,6,7,10),vibe,(0,3,
 M['low']=(76,45,[(0,3,7,14),(-4,3,7,12)],(0,3,7,10),bell,(0,None,None,None),'none',.22)
 M['hope']=(100,48,[(0,4,7,14),(9,12,16),(5,9,12),(7,11,14)],(0,2,4,7,9),box,(0,None,7,None),'pulse',.14)
 M['joy']=(126,48,[(0,4,7,11),(7,11,14),(9,12,16),(5,9,12)],(0,2,4,7,9),box,(0,0,12,7),'house',.12)
+def old(m,d=1.7):   # worn upright piano heard through a gramophone horn
+    t=T(d);w=2*np.pi*f(m)*(1+.0025*np.sin(2*np.pi*1.1*t));q=2*np.pi*np.cumsum(f(m)*(1+.0025*np.sin(2*np.pi*1.1*t)))/SR
+    return norm(bp(sum(np.sin(h*q)/h**1.25*np.exp(-t*(1.6+.9*h)) for h in range(1,8)),320,3000)*np.minimum(1,t/.004))
+M['gramophone']=(96,45,[(0,3,7),(5,8,12),(7,11,14),(0,3,7)],(0,2,3,5,7,8,11),old,(0,None,None),'crackle',.05)
 def use(m):   # a line can carry its own mood; the music changes there and stays until the next one
     global cur,bpm,root,CH,SC,lead,BS,dr,pl,BT,n
     if m not in M:sys.exit(f"unknown mood {m}. Use: {', '.join(M)}")
@@ -54,6 +58,10 @@ while t<DUR-.15:
         if dr=='pop':put(mus,kick,t,.40*g*(k%2==0));put(mus,snap,t,.22*g*(k%2));put(mus,shk,t+BT/2,.05*g,.3)
         if dr=='pulse':put(mus,kick,t,.28*g*(k%4==0))
         if dr=='house':put(mus,kick,t,.46*g);put(mus,snap,t,.24*g*(k%2));put(mus,shk,t+BT/2,.10*g,.25);put(mus,shk,t+BT*.25,.04*g,-.3);put(mus,shk,t+BT*.75,.04*g,.3);[put(mus,pluck(root+12+ch[(k+q)%len(ch)]),t+q*BT/4,.10*g,.4*(-1)**q) for q in range(4)]
+        if dr=='crackle':
+            put(mus,lp(hp(noise(BT),900),5200)*.012,t,g)
+            for _ in range(5):put(mus,norm(hp(noise(.006),1500)*dk(.006,.0015)),t+rg.random()*BT,.05*rg.random()*g,rg.random()-.5)
+            if k%3:[put(mus,old(root+12+c,.5),t,.09*g,.15) for c in ch]
         if dr=='chip':put(mus,kick,t,.35*g*(k%2==0));put(mus,hp(noise(.03),4000)*dk(.03,.008),t+BT/2,.10*g)
     t=min([t+BT]+[a for a,m in turns if m!=cur and a>t+.02]);k+=1
 paper=lambda d=.3:norm(bp(noise(d),1200,7000)*np.hanning(int(round(d*SR))))
@@ -69,7 +77,7 @@ FX['stamp']=lambda t:(put(fx,norm(thump(1,72)),t,.6),put(fx,norm(lp(noise(.09),2
 FX['rip']=lambda t:put(fx,norm(bp(noise(.36),900,8000)*np.linspace(.3,1,int(round(.36*SR)))*(.55+.45*np.sign(np.sin(2*np.pi*46*T(.36))))),t,.17)
 FX['down']=lambda t:put(fx,norm(np.sin(2*np.pi*np.cumsum(np.linspace(620,90,int(.55*SR)))/SR)*np.linspace(1,.1,int(.55*SR))),t,.15)
 # every transition gets its own quiet sound, unless the story already plays something there
-AUTO=dict(whipL='whoosh',whipR='whoosh',whipU='whoosh',whipD='whoosh',zoom='whoosh',pull='whoosh',spin='whoosh',slash='whoosh',page='paper',tear='rip',ink='splash',tiles='tick',glitch='blip',drop='paper',iris='pop',shutter='tick')
+AUTO=dict(leak='whoosh',whipL='whoosh',whipR='whoosh',whipU='whoosh',whipD='whoosh',zoom='whoosh',pull='whoosh',spin='whoosh',slash='whoosh',page='paper',tear='rip',ink='splash',tiles='tick',glitch='blip',drop='paper',iris='pop',shutter='tick')
 def when(v,w):   # a number is seconds after the line starts; a string is a spoken word; 'end' is the end of the line
     if w=='end':return v['end']
     if isinstance(w,str):return next((q[1] for q in v['words'] if w in q[0].lower()),v['at']+.4)

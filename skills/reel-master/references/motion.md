@@ -20,7 +20,7 @@
 | `mo.grid` `mo.light` `mo.soft(px,f)` | graph paper, drifting window shadows, blurred foreground |
 
 ## Transitions by meaning
-page: turning to the past. tear: a reversal. zoom: going into detail. pull: stepping back to the question. ink: mood or beauty. tiles: numbers, lists. glitch: a shock. spin: surprise. drop: a new exhibit. blur: memory. whip: next item.
+page: turning to the past. tear: a reversal. zoom: going into detail. pull: stepping back to the question. ink: mood or beauty. tiles: numbers, lists. glitch: a shock. spin: surprise. drop: a new exhibit. blur: memory. leak: warmth, a new chapter (a light flare over the cut). whip: next item.
 
 ## Traps
 - Whisper writes spoken numbers as digits, so `word('h','thirty')` misses. Use `A.h+.5` or `Z.h-.35`.

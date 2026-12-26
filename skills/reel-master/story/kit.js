@@ -87,13 +87,14 @@ function caption(t){const c=caps.find(c=>t>=c.a&&t<c.b);if(!c)return;const st={.
     else if(st.cap=='type'){const n=c.a?Math.ceil((t-c.a)*34):99;let q=0;R(-w/2-34,-px*1.05,w+68,px*1.5,st.edge,4);ws.forEach((s,i)=>{x.fillStyle=s[1]?st.key:st.ink;x.fillText(s[0].slice(0,Math.max(0,n-q)),pos[i],0);q+=s[0].length})}
     else{x.scale(1,back(k,1.4));R(-w/2-36,-px*.98,w+72,px*1.42,st.edge,14);put()}})}
 // ---- cut list and transitions: CUT = () => [[scene, 'lineId', 'transition', offsetSeconds | 'word'], ...]
-let cut=[];const TR={flash:.16,whipL:.27,whipR:.27,whipU:.27,whipD:.27,zoom:.4,pull:.36,spin:.42,page:.46,tear:.42,ink:.42,tiles:.5,glitch:.26,blur:.36,drop:.3,iris:.34,slash:.28,fade:.25,shutter:.26,cut:0};
+let cut=[];const TR={flash:.16,whipL:.27,whipR:.27,whipU:.27,whipD:.27,zoom:.4,pull:.36,spin:.42,page:.46,tear:.42,ink:.42,tiles:.5,glitch:.26,blur:.36,drop:.3,iris:.34,slash:.28,fade:.25,shutter:.26,leak:.42,cut:0};
 const clipd=(path,f)=>S(()=>{x.beginPath();path();x.clip();f()});
 const pic=(c,a=1)=>{x.globalAlpha=a;x.drawImage(c,0,0,W,H);x.globalAlpha=1};
 const smear=(n,f)=>{for(let j=0;j<n;j++)S(()=>f(j/(n-1||1),1/(j+1)))};   // motion blur: average n copies along the movement
 const about=(z,r,f)=>S(()=>{x.translate(540,900);x.rotate(r);x.scale(z,z);x.translate(-540,-900);f()});
 const slide=(vx,vy)=>(a,b,k)=>smear(9,(j,al)=>{const e=io(io(cl(k+(j-.5)*.13)));x.globalAlpha=al;x.drawImage(a,vx*e*W,vy*e*H,W,H);x.drawImage(b,-vx*(1-e)*W,-vy*(1-e)*H,W+1,H+1)});
 const FX2={
+  leak:(a,b,k)=>{pic(k<.42?a:b);const e=Math.sin(Math.PI*cl(k))**.8;S(()=>{x.globalCompositeOperation='screen';for(const[X,Y,r,c,g]of[[mix(-300,900,k),500,1500,'#ffb45e',1],[mix(1300,300,k),1300,1300,'#ff6a3a',.8],[mix(100,1000,k),900,900,'#fff0cc',1]])G(X,Y,r,c,e*g)});x.fillStyle=`rgba(255,232,190,${.52*e*e})`;x.fillRect(0,0,W,H)},   // warm light flares over the cut
   whipL:slide(-1,0),whipR:slide(1,0),whipU:slide(0,-1),whipD:slide(0,1),
   zoom(a,b,k){if(k<.5)smear(8,(j,al)=>about(mix(1,3.2,ei(cl(k*2)*(.86+.14*j))),0,()=>pic(a,al)));else smear(8,(j,al)=>about(mix(1.9,1,eo(cl(k*2-1)*(.8+.2*j))),0,()=>pic(b,al)))},   // dive through the picture
   pull(a,b,k,e){pic(b);about(mix(1,.02,io(k)),k*.5,()=>pic(a))},                                                    // old picture shrinks away
