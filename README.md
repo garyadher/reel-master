@@ -1,5 +1,7 @@
 # Reel Master
 
+> **Newer version:** [Instagram Video Skill](https://github.com/garyadher/instagram-video-skill) by Giridhar Venkateswaran makes 15-30 second narrated stories, timed quizzes and picture posts, and includes an LM Studio version. This repository keeps the original 10-second paper-cut loop.
+
 A Claude Code skill that turns **one short script file** into a finished 10-second vertical reel: paper-cut visuals, original music, narration, a seamless loop and an automatic quality check.
 
 ![Four example reels](media/preview.gif)
