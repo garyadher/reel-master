@@ -1,0 +1,23 @@
+// Real 3D objects with light and shadow, drawn into the 2D picture (three.js, MIT). Loaded only when scenes.js has:  const USE3D=1;
+//   d3.book(X,Y,size,{ry,rx,rz,open,cover,back,spine,pages})   cover(w,h) and inside(w,h) draw on a 600x860 page with the usual helpers; open 0..1
+//   d3.coin(X,Y,size,{ry,rx,color,face})   face(w,h) draws on 512x512
+//   d3.show(X,Y,size,key,make,move)   your own: make(THREE) returns an Object3D about 2 units tall; move(obj) poses it every frame
+import * as THREE from './three.module.min.js';
+const R=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setClearColor(0,0);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
+const S3=new THREE.Scene(),C=new THREE.PerspectiveCamera(24,1,.1,50);C.position.set(0,.15,7.4);C.lookAt(0,0,0);
+const key=new THREE.DirectionalLight('#fff0d8',3.4);key.position.set(-1.6,3.4,6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.radius=9;key.shadow.bias=-.0006;key.shadow.normalBias=.02;Object.assign(key.shadow.camera,{left:-3,right:3,top:3,bottom:-3});
+const rim=new THREE.DirectionalLight('#8fb4ff',2.4);rim.position.set(4,1.5,-3);S3.add(key,rim,new THREE.HemisphereLight('#fff4e4','#3a2f4a',1.15));
+// a soft studio to reflect in metal and gloss
+{const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d'),b=g.createLinearGradient(0,0,0,256);b.addColorStop(0,'#cfd6e6');b.addColorStop(.5,'#5d5866');b.addColorStop(1,'#17131c');g.fillStyle=b;g.fillRect(0,0,512,256);g.filter='blur(10px)';g.fillStyle='#fff';g.fillRect(70,30,90,80);g.fillStyle='#ffd9a0';g.fillRect(330,50,50,90);const e=new THREE.CanvasTexture(c);e.mapping=THREE.EquirectangularReflectionMapping;e.colorSpace=THREE.SRGBColorSpace;S3.environment=new THREE.PMREMGenerator(R).fromEquirectangular(e).texture;S3.environmentIntensity=.55}
+const made={},face=(w,h,f,col='#7a1f1f')=>{const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const o=x;x=c.getContext('2d');x.save();x.scale(2,2);x.fillStyle=col;x.fillRect(0,0,w,h);x.letterSpacing='0px';if(f)f(w,h);x.restore();x=o;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+const edge=()=>{const t=face(256,256,()=>{for(let i=0;i<128;i++){x.fillStyle=`rgba(90,60,25,${.05+.28*rn(i)})`;x.fillRect(i*2,0,1,256)}},'#efe2c2');return t};
+const mat=(o)=>new THREE.MeshPhysicalMaterial({roughness:.55,...o}),box=(w,h,d,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.castShadow=b.receiveShadow=true;return b};
+const mkBook=o=>{const W3=1.4,H3=2,D=o.thick||.3,cl=o.color||'#7a1f1f',G=new THREE.Group(),cloth=mat({color:cl,roughness:.62,clearcoat:.25,clearcoatRoughness:.5}),pic=f=>mat({map:face(600,860,f,cl),roughness:.5,clearcoat:.35,clearcoatRoughness:.4}),pg=mat({map:edge(),roughness:.9}),pt=pg.clone();pt.map=pg.map.clone();pt.map.rotation=Math.PI/2;pt.map.center.set(.5,.5);
+  const paper=mat({map:face(600,860,o.inside,'#f3e8cc'),roughness:.95}),block=box(W3-.07,H3-.09,D,[pg,pg,pt,pt,paper,pg]);block.position.set(-.012,0,0);
+  const back=box(W3,H3,.035,[cloth,cloth,cloth,cloth,cloth,pic(o.back)]);back.position.z=-D/2-.018;
+  const spine=box(.04,H3,D+.07,[cloth,mat({map:face(180,860,o.spine,cl),roughness:.55}),cloth,cloth,cloth,cloth]);spine.position.x=-W3/2-.01;
+  const hinge=new THREE.Group(),front=box(W3,H3,.035,[cloth,cloth,cloth,cloth,pic(o.cover),mat({color:'#e9dcbc',roughness:.9})]);front.position.x=W3/2;hinge.position.set(-W3/2,0,D/2+.018);hinge.add(front);G.add(block,back,spine,hinge);G.userData.hinge=hinge;return G};
+const show=(X,Y,size,id,make,move)=>{const ob=made[id]||(made[id]=make(THREE)),px=Math.min(2048,Math.round(size*1.5*K));for(const k in made)if(made[k].parent)S3.remove(made[k]);S3.add(ob);move&&move(ob);if(R.domElement.width!=px)R.setSize(px,px,false);R.render(S3,C);x.drawImage(R.domElement,X-size*.75,Y-size*.75,size*1.5,size*1.5)};
+window.d3={THREE,show,
+  book(X,Y,size,o={}){show(X,Y,size,'book:'+(o.id||0),()=>mkBook(o),b=>{b.rotation.set(o.rx||0,o.ry||0,o.rz||0);b.userData.hinge.rotation.y=-2.7*(o.open||0)})},
+  coin(X,Y,size,o={}){show(X,Y,size,'coin:'+(o.id||0),()=>{const f=face(512,512,o.face,'#ffffff'),b=o.color||'#f0b440',m=mat({color:b,metalness:1,roughness:.24,envMapIntensity:3.2}),fc=mat({map:f,color:b,metalness:.85,roughness:.34,envMapIntensity:3,bumpMap:f,bumpScale:2.5}),c=new THREE.Mesh(new THREE.CylinderGeometry(.92,.92,.13,96),[m,fc,fc]);c.rotation.set(Math.PI/2,Math.PI/2,0);c.castShadow=true;const g=new THREE.Group();g.add(c);return g},b=>b.rotation.set(o.rx||0,o.ry||0,o.rz||0))}};

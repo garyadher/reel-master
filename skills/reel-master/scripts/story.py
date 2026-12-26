@@ -32,9 +32,9 @@ def record(D):
         if big:
             for l in big:l['show']=.68
             json.dump(J,open(D/'story.json','w'),indent=1,ensure_ascii=False);o=run(PY,KIT/'voice.py',D).strip();continue
-        talk=sum(v['end']-v['at'] for v in V if v['say']);k=talk/(talk-(dur-29.8))
-        if k>1.25 or max(l.get('speed',1.15) for l in J['lines'])*k>1.56:o+=f'\nCHECK: {dur:.1f}s. Shorten the questions (7 words or fewer)';break
-        for l in J['lines']:l['speed']=round(l.get('speed',1.15)*k,3)
+        talk=sum(v['end']-v['at'] for v in V[1:] if v['say']);k=talk/(talk-(dur-29.8))
+        if k>1.25 or max(l.get('speed',1.15) for l in J['lines'][1:])*k>1.56:o+=f'\nCHECK: {dur:.1f}s. Shorten the questions (7 words or fewer)';break
+        for l in J['lines'][1:]:l['speed']=round(l.get('speed',1.15)*k,3)   # never the opening line: it must stay clear
         json.dump(J,open(D/'story.json','w'),indent=1,ensure_ascii=False);o=run(PY,KIT/'voice.py',D).strip()
     q=[l for l in J['lines'] if l.get('answer')];V=json.load(open(D/'vo/words.json'));spare=29.75-(V[-1]['end']+J.get('tail',1.4))
     if q and spare>.15 and 'CHECK' not in o:   # spare time goes to the answers, so they stay up longer
@@ -42,7 +42,7 @@ def record(D):
         json.dump(J,open(D/'story.json','w'),indent=1,ensure_ascii=False);o=run(PY,KIT/'voice.py',D).strip()
     return o
 def sync(D):
-    for f in('kit.js','objects.js','quiz.js','index.html')+(('scenes.js','my_objects.js') if STUDIO else ()):shutil.copy(KIT/f,D/f)
+    for f in('kit.js','finish.js','d3.js','three.module.min.js','objects.js','quiz.js','index.html')+(('scenes.js','my_objects.js') if STUDIO else ()):shutil.copy(KIT/f,D/f)
     read_whole(D)
     shutil.copytree(KIT/'fonts',D/'fonts',dirs_exist_ok=True);(D/'out').mkdir(exist_ok=True)
 def sheet(D,ts,name,w=300,cols=6):
@@ -74,6 +74,19 @@ def tokens(s):
             i+=1
         out.append(str(tot+cur))
     return set(out)
+BEG=re.compile(r"\b(comment (your|below|down|one|yes|if)|(drop|leave) (a|your) (comment|score)|(tag|send this to) (a|the|your|someone)|follow (me|us|for more|for part)|(like|share) (this|and|if)|one word\b|double tap)",re.I)
+def attention(J,V):
+    """the opening, the promise and the ending: see references/attention.md"""
+    c=[];S=J.get('strategy') or {};miss=[k for k in('crazy','truth','feeling','loop','follow') if not str(S.get(k,'')).strip()]
+    if miss:c.append('strategy is missing '+', '.join(miss)+' (references/attention.md)')
+    a=J['lines'][0];n=len(a.get('say','').split());b=V[0]['end']
+    if n>10 or b>3.3:c.append(f'opening line is {n} words, {b:.1f}s: 10 words and 3 seconds at most')
+    if a.get('speed',1.15)>1.1:c.append('opening line is read too fast to be clear: speed 0.95-1.08')
+    end=' '.join([l.get('say','') for l in J['lines'][-2:]]+[(J.get('quiz') or {}).get(k,'') for k in('pill','next')])
+    for w,t in(('ending',end),('caption',J.get('caption',''))):
+        m=BEG.search(t)
+        if m:c.append(f'{w} asks for a favour ("{m[0]}"): give a reason to come back instead')
+    return c
 def checks(D):
     V=json.load(open(D/'vo/words.json'));J=json.load(open(D/'story.json'));dur=V[-1]['end']+J.get('tail',1.4);c=[]
     if not 15<=dur<=30.05:c.append(f'length {dur:.1f}s, aim for 15-30')
@@ -81,6 +94,7 @@ def checks(D):
     if len({l.get('feel') for l in J['lines']})<3 and (len(set(sp_))<3 or max(pi)-min(pi)<1):c.append('voice direction is flat: vary speed, pitch and gap between lines')
     wps=sum(len(l['say'].split()) for l in J['lines'])/dur
     if wps>3.5:c.append(f'{wps:.1f} words a second is a rush: cut words, do not speed up')
+    if not STUDIO:c+=attention(J,V)
     I=info(D)
     if I:
         json.dump(I.get('tr',[]),open(D/'out/cuts.json','w'));kinds={q for q,_ in I['tr'][1:]}-{'cut'}
@@ -127,6 +141,8 @@ def verify(D,dur,I,c):
     def heard():
         code="import sys;from faster_whisper import WhisperModel;s,_=WhisperModel('small.en',device='cpu',compute_type='int8').transcribe(sys.argv[1]);print('HEARD'+' '.join(q.text for q in s))"
         h=run(PY,'-c',code,out).split('HEARD')[-1];U=lambda s:set().union(*map(tokens,re.split(r'[.!?]+',s)));h=re.sub(r'\[\d{4}-.*','',h);say=U(' '.join(l['say'] for l in J['lines']));miss=sorted(w for w in say-U(h) if len(w)>3 or w.isdigit());ok('narration understood',len(miss)<=max(2,len(say)*.08),(f'not matched: {miss}' if miss else 'all words')+' | heard: '+h.strip())
+        if not STUDIO:
+            bad=sorted(w for w in U(J['lines'][0]['say'])-U(h) if len(w)>2 or w.isdigit());ok('opening line clear',not bad,f'misheard {bad}: reword or slow it down' if bad else 'every word')
     with cf.ThreadPoolExecutor(4) as ex:[q.result() for q in [ex.submit(g) for g in(probe,loud,black,heard)]]
     ok('pacing and captions',not c,'; '.join(c) or f"{len(I['cut'])} shots, longest {max(b-a for _,a,b in I['cut']):.1f}s")
     print('\n'.join(R));print(out)

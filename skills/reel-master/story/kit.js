@@ -125,4 +125,6 @@ async function boot(){
     if(STYLE.mottle)S(()=>{x.globalCompositeOperation='soft-light';x.globalAlpha=STYLE.mottle;x.drawImage(mottle,0,0,W,H)});
     caption(t);
     if(STYLE.grain)S(()=>{x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='overlay';x.globalAlpha=STYLE.grain;const n=Math.floor(t*15);x.fillStyle=x.createPattern(grains[n%4],'repeat');x.translate(-(n*137%400),-(n*211%400));x.fillRect(0,0,cv.width+512,cv.height+512)})};
+  if(typeof USE3D!='undefined')await import('./d3.js');
+  FIN.start(STYLE);const draw=window.render;window.render=t=>{draw(t);FIN.draw(cl(t,0,DUR))};
   window.READY=true}

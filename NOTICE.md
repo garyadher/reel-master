@@ -10,7 +10,7 @@ Reel Master was created by **Giridhar Venkateswaran**. Its own code is MIT (`LIC
 | [Manim Community](https://github.com/ManimCommunity/manim) | Optional. Transparent clips you render can be imported. Not bundled. | MIT |
 | [librosa](https://github.com/librosa/librosa) | Optional check that impacts land on the beat. Not bundled. | ISC |
 | [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) | Narration voice, through Lemo-Opuscar. Not bundled. | Apache-2.0 |
-| [three.js](https://github.com/mrdoob/three.js) | 3D rendering, through Lemo-Opuscar. Not bundled. | MIT |
+| [three.js](https://github.com/mrdoob/three.js) r170 | Real 3D objects. Bundled as `story/three.module.min.js`. | MIT, see `LICENSES/three.js-MIT.txt` |
 | [faster-whisper](https://github.com/SYSTRAN/faster-whisper) | Caption timing and narration check. Not bundled. | MIT |
 | [Praat](https://www.praat.org) through [Parselmouth](https://github.com/YannickJadoul/Parselmouth) | Optional: emotion in the voice. Installed separately. Not bundled. | GPL-3.0 |
 | Abril Fatface, Playfair Display | Bundled fonts | SIL OFL 1.1, see `LICENSES/Fonts-OFL-1.1.txt` |

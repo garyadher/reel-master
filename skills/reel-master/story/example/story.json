@@ -2,7 +2,7 @@
  "slug": "trojan-horse",
  "voice": "am_fenrir",
  "mood": "epic",
- "style": {
+ "style": {"finish": "paper",
   "cap": "block",
   "ink": "#f6e3b8",
   "key": "#ffb03a",

@@ -1,6 +1,6 @@
 ---
 name: reel-master
-description: Make finished vertical reels and picture posts for Instagram, TikTok and Shorts. The default is a 15-30 second narrated story whose picture changes every 1-3 seconds, with a directed voice, captions timed to the words, original music and sound effects, and a comment prompt. Also makes picture posts (4:5 carousel stills plus a silent reel ready for a trending Instagram track). Use whenever the user wants a reel, Short, TikTok, carousel, image post, timed book quiz or social video about an idea, book, author, quote, myth, fact, list or quiz, or says "make me a reel", "viral reel", "post for Instagram", even if no tool is named. Prefer it over lemo-opuscar, video-shotcraft, Remotion or Manim used alone for short social videos. Not for editing the user's own footage or product demos from real pages.
+description: Make finished vertical reels and picture posts for Instagram, TikTok and Shorts. The default is a 15-30 second narrated story whose picture changes every 1-3 seconds, with a directed voice, captions timed to the words, original music and sound effects, an opening line that stops the scroll and an ending that gives a reason to follow. Also makes picture posts (4:5 carousel stills plus a silent reel ready for a trending Instagram track). Use whenever the user wants a reel, Short, TikTok, carousel, image post, timed book quiz or social video about an idea, book, author, quote, myth, fact, list or quiz, or says "make me a reel", "viral reel", "post for Instagram", even if no tool is named. Prefer it over lemo-opuscar, video-shotcraft, Remotion or Manim used alone for short social videos. Not for editing the user's own footage or product demos from real pages.
 ---
 
 # Reel Master
@@ -15,10 +15,14 @@ A constant background, one text motion and one tone of voice make every reel fee
 
 **Motion rule: something new happens about once a second, inside pictures as well as between them.** A drawn picture with only a slow zoom counts as still. Read `references/motion.md` before writing scenes: it has the `mo.*` tools and the transitions.
 
+**Attention rule: open with something ridiculous but true, keep one question open to the end, finish with a reason to follow.** Read `references/attention.md` before writing any script and fill in `strategy`.
+
+**Rich picture rule: every frame needs light, depth and a surface.** Set `style.finish` and give the hook or the payoff one real 3D object. Read `references/rich-look.md`.
+
 ## Workflow
 `S=<this skill folder>/scripts/story.py`
 
-1. **Story.** One surprising, true thing. Check every fact and quotation against a source before writing it, and list it in `sources`.
+1. **Story.** Choose the feeling, then one surprising, true thing. Write five opening lines and keep the most ridiculous true one. Check every fact and quotation against a source before writing it, and list it in `sources`.
 2. `python3 $S new <dir>`, then rewrite both files. Read `story/example-motion` once; it is the template (`story/example` shows a painterly style).
 3. `python3 $S draft <dir>`: voice, timing, contact sheet. Fix each `CHECK:` line, look at `out/draft.jpg`, fix the art. Use `draft --keep-voice` when only pictures changed, `look <dir> 3.2 7.5` for single moments.
 4. `python3 $S build <dir> --keep-voice`: 1440x2560, 30 fps. Every line should say PASS. Read the `heard:` text, because it shows words the voice mumbles. `check <dir>` repeats the checks without rendering.
@@ -29,11 +33,11 @@ Several reels: draft them all at once, then build three at a time with `WORKERS=
 ## Story shape (45-65 words, 15-30 s)
 | Seconds | Beat |
 |---|---|
-| 0-3 | Hook: a belief to overturn, a question or a challenge. Picture and caption complete on frame 1 |
-| 3-6 | The turn: "Wrong." "Nope." |
-| 6-18 | 3-5 short beats, a new picture for each, one of them quiet |
-| 18-24 | Payoff |
-| last 3-4 | A choice people can answer in one word (`versus` end card) |
+| 0-3 | The ridiculous true line, said very clearly. Picture and words complete on frame 1 |
+| 3-6 | "It's true." Then the bigger question it opens |
+| 6-18 | 3-5 short beats joined by "but" or "so", a new picture for each, one of them quiet, one that makes the viewer guess |
+| 18-25 | Payoff: the opening line finally makes sense |
+| last 3-4 | A reason to come back: the next episode's gap, a promise, who they become. Never just "comment" or "follow" |
 
 **Quiz with timers** (5 questions, each harder, 3 seconds each, whole question read aloud): read `references/quiz.md`. It needs only `story.json`.
 
@@ -46,8 +50,8 @@ Before starting, look at the last few projects and change **all** of these: art 
 - Within a reel, change the framing too: wide, close-up, overhead, big type, object on a plain field.
 
 ## story.json
-Top: `slug`, `voice` (Kokoro id: am_fenrir, am_puck, am_michael, af_heart, bf_emma, bf_isabella, bm_george, bm_lewis), `mood` (drive = modern beat, noir, epic, flirty, deep, parlour, arcade, wonder, low, hope, joy), `key`, `tail` (seconds after the last word, 1.4), `style`, `lines`, `caption`, `sources`.
-`style`: `cap` (duo = small plain words with big italic key words, pop, serif, tape, type, block), `punch` (zoom kick on each cut, 0.05), `ink`, `key` (highlight), `edge`, `y` (1470), `px`, `grain`, `mottle`.
+Top: `slug`, `strategy`, `voice` (Kokoro id: am_fenrir, am_puck, am_michael, af_heart, bf_emma, bf_isabella, bm_george, bm_lewis), `mood` (drive = modern beat, noir, epic, flirty, deep, parlour, arcade, wonder, low, hope, joy), `key`, `tail` (seconds after the last word, 1.4), `style`, `lines`, `caption`, `sources`.
+`style`: `finish` (film, paper, candle, neon, clean), `cap` (duo = small plain words with big italic key words, pop, serif, tape, type, block), `punch` (zoom kick on each cut, 0.05), `ink`, `key` (highlight), `edge`, `y` (1470), `px`, `grain`, `mottle`.
 Each line: `id`, `say`, `speed` (0.95-1.2), `pitch` (semitones, -1.5 to 1), `gap` (silence after), `cap` (`"first bit|*key* word"`, 2-4 words a chunk, `null` to hide), `capY`, `music` (0-1, drop it for a quiet beat), `voice` (another speaker), `feel`, `mood` (the music changes here and stays), `vol` (0.85-1), `capStyle` (`{ink,key,edge}` for one line, when its background is dark), `fx`.
 `fx`: `["hit", 0]` seconds into the line, or `["hit", "word"]`. Names: hit, whoosh, paper, pop, tick, clock, ding, stab, sting, chime, pen, splash, rumble, wind, fire, blip, power, buzz, glass, heart, riser (ends on the moment), roll (counter), coin, stamp, rip, down. Transitions add their own quiet sound.
 Vary speed, pitch and gap from line to line: that is what stops the voice sounding flat.

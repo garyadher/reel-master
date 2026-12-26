@@ -4,8 +4,9 @@ Five questions, each harder. The voice reads the whole question, a 3-second time
 `python3 $S new <dir> --quiz` gives a finished example (Sherlock Holmes). Edit `story.json` only; `scenes.js` stays one line: `const CUT=()=>QUIZ.cuts();`
 
 ## story.json
-Top level `quiz`: `theme`, `title` (big, 26 letters at most), `sub`, `hook` (two short lines), `room` and `object` for the opening, `next` (last line on the score card), `mix` (0-5, a different set of transitions), `tone` (1-5).
-First line: the hook, spoken. Last line: `"say": "", "hold": 1.0`, the silent score card.
+`style.finish`: `candle` for storybook and gaslight, `film` for the rest, `neon` for scifi, `clean` for chalk.
+Top level `quiz`: `theme`, `title` (big, 26 letters at most), `sub`, `hook` (two short lines), `room` and `object` for the opening, `pill` (the button-shaped line: a verdict or dare), `next` (last line on the score card: what tomorrow reveals), `mix` (0-5, a different set of transitions), `tone` (1-5).
+First line: the hook, spoken: a ridiculous true fact that the last answer explains (`references/attention.md`), 7 words at most, speed 1.0-1.08. Last line: `"say": "", "hold": 1.0`, the silent score card.
 
 Each question line:
 | Field | |
@@ -35,5 +36,5 @@ Ticks, answer sound and pauses are automatic. `think` is 3 and never less. If th
 - One clear, short answer per question. If two answers could be defended, ask something else.
 - Check every answer against the book or a reference that cites it, since films differ. Put it in `sources`.
 - Draw everything from scratch: no film stills, actors' faces, studio logos or logo lettering. For books in copyright, ask facts, don't quote, and say "unofficial fan quiz" in the caption.
-- End by asking for the score in the comments.
+- Don't ask for a score or a comment. End on a verdict and the next quiz's unanswered question.
 - A series: give each quiz another theme, voice, `mix` and subject, and never reuse a question.

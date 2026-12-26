@@ -9,35 +9,38 @@
   "title": "SHERLOCK HOLMES",
   "sub": "THE BAKER STREET QUIZ",
   "hook": [
-   "Only true fans",
-   "get number 5"
+   "Holmes hid something",
+   "in his slipper"
   ],
   "room": "street",
   "object": "pipe",
-  "next": "Try it on a friend",
+  "next": "Next: Poirot's strangest habit",
   "mix": 1,
-  "tone": 1
+  "tone": 1,
+  "pill": "5 out of 5? Prove it"
  },
  "style": {
   "cap": "serif",
   "mottle": 0.6,
   "grain": 0.12,
-  "punch": 0.05
+  "punch": 0.05,
+  "finish": "candle"
  },
  "lines": [
   {
    "id": "h",
-   "say": "Only true fans get number five.",
-   "speed": 1.2,
+   "say": "Holmes hid something in his slipper.",
+   "speed": 1.06,
    "pitch": -0.2,
-   "gap": 0.12,
+   "gap": 0.2,
    "cap": null,
    "fx": [
     [
      "chime",
      0.1
     ]
-   ]
+   ],
+   "music": 0.3
   },
   {
    "id": "q1",
@@ -73,13 +76,13 @@
   {
    "id": "q3",
    "ask": [
-    "Where does Holmes",
-    "keep his tobacco?"
+    "How many steps lead",
+    "up to his rooms?"
    ],
-   "answer": "A PERSIAN SLIPPER",
+   "answer": "17",
    "level": "TRICKY",
-   "room": "study",
-   "object": "pipe",
+   "room": "stage",
+   "object": "footprints",
    "speed": 1.22,
    "pitch": -0.2,
    "cap": null,
@@ -104,19 +107,20 @@
   {
    "id": "q5",
    "ask": [
-    "How many steps lead",
-    "up to his rooms?"
+    "What was in Holmes's",
+    "Persian slipper?"
    ],
-   "answer": "17",
+   "answer": "HIS TOBACCO",
    "level": "TRUE FANS ONLY",
-   "room": "stage",
-   "object": "footprints",
+   "room": "study",
+   "object": "question",
    "speed": 1.2,
    "pitch": -0.9,
    "cap": null,
    "music": 0.4,
    "tone": 5,
-   "last": true
+   "last": true,
+   "reveal": "pipe"
   },
   {
    "id": "o",
@@ -137,6 +141,13 @@
    ]
   }
  ],
- "caption": "Sherlock Holmes quiz. 5 questions, 3 seconds each, and number 5 is only for true fans. 🔎\n\nComment your score out of 5.\n\n#sherlockholmes #bookquiz #booktrivia",
- "sources": "The Adventures of Sherlock Holmes and The Memoirs of Sherlock Holmes (Project Gutenberg 1661, 834)"
+ "caption": "Sherlock Holmes hid something in his slipper, and it's in the original stories. 🔎\n\n5 questions, 3 seconds each. The slipper is number 5.\n\nWhich of his habits would you never put up with in a flatmate?\n\n#sherlockholmes #bookquiz #booktrivia",
+ "sources": "The Adventures of Sherlock Holmes and The Memoirs of Sherlock Holmes (Project Gutenberg 1661, 834)",
+ "strategy": {
+  "crazy": "Holmes hid something in his slipper.",
+  "truth": "The Musgrave Ritual: he keeps his tobacco in the toe end of a Persian slipper",
+  "feeling": "delight at how strange a genius can be",
+  "loop": "what was in the slipper is question 5",
+  "follow": "the next quiz opens on another detective's strange habit"
+ }
 }
