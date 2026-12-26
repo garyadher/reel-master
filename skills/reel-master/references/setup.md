@@ -11,3 +11,5 @@ Somewhere else? Set `LIB` to that folder. Tell the user what will be downloaded 
 Check: `python3 <skill>/scripts/story.py new /tmp/test --quiz`, then `draft /tmp/test`. It should end with a line like `29.1s -> .../draft.jpg`. The first draft also downloads the speech-timing model.
 
 Optional, for the older 10-second loop only: `librosa` for its beat check (`~/lemo-opuscar/.venv/bin/python -m pip install librosa`), and the pixelfx plugin.
+
+Optional, for emotion in the voice: `~/lemo-opuscar/.venv/bin/python -m pip install praat-parselmouth` (or `uv pip install --python ~/lemo-opuscar/.venv/bin/python praat-parselmouth`). Without it, `feel` only raises or lowers the line.

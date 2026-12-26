@@ -12,6 +12,7 @@ Reel Master was created by **Giridhar Venkateswaran**. Its own code is MIT (`LIC
 | [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) | Narration voice, through Lemo-Opuscar. Not bundled. | Apache-2.0 |
 | [three.js](https://github.com/mrdoob/three.js) | 3D rendering, through Lemo-Opuscar. Not bundled. | MIT |
 | [faster-whisper](https://github.com/SYSTRAN/faster-whisper) | Caption timing and narration check. Not bundled. | MIT |
+| [Praat](https://www.praat.org) through [Parselmouth](https://github.com/YannickJadoul/Parselmouth) | Optional: emotion in the voice. Installed separately. Not bundled. | GPL-3.0 |
 | Abril Fatface, Playfair Display | Bundled fonts | SIL OFL 1.1, see `LICENSES/Fonts-OFL-1.1.txt` |
 
 This project is not affiliated with or endorsed by any of them.

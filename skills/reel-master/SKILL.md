@@ -46,11 +46,13 @@ Before starting, look at the last few projects and change **all** of these: art 
 - Within a reel, change the framing too: wide, close-up, overhead, big type, object on a plain field.
 
 ## story.json
-Top: `slug`, `voice` (Kokoro id: am_fenrir, am_puck, am_michael, af_heart, bf_emma, bf_isabella, bm_george, bm_lewis), `mood` (drive = modern beat, noir, epic, flirty, deep, parlour, arcade, wonder), `key`, `tail` (seconds after the last word, 1.4), `style`, `lines`, `caption`, `sources`.
+Top: `slug`, `voice` (Kokoro id: am_fenrir, am_puck, am_michael, af_heart, bf_emma, bf_isabella, bm_george, bm_lewis), `mood` (drive = modern beat, noir, epic, flirty, deep, parlour, arcade, wonder, low, hope, joy), `key`, `tail` (seconds after the last word, 1.4), `style`, `lines`, `caption`, `sources`.
 `style`: `cap` (duo = small plain words with big italic key words, pop, serif, tape, type, block), `punch` (zoom kick on each cut, 0.05), `ink`, `key` (highlight), `edge`, `y` (1470), `px`, `grain`, `mottle`.
-Each line: `id`, `say`, `speed` (0.95-1.2), `pitch` (semitones, -1.5 to 1), `gap` (silence after), `cap` (`"first bit|*key* word"`, 2-4 words a chunk, `null` to hide), `capY`, `music` (0-1, drop it for a quiet beat), `voice` (another speaker), `capStyle` (`{ink,key,edge}` for one line, when its background is dark), `fx`.
+Each line: `id`, `say`, `speed` (0.95-1.2), `pitch` (semitones, -1.5 to 1), `gap` (silence after), `cap` (`"first bit|*key* word"`, 2-4 words a chunk, `null` to hide), `capY`, `music` (0-1, drop it for a quiet beat), `voice` (another speaker), `feel`, `mood` (the music changes here and stays), `vol` (0.85-1), `capStyle` (`{ink,key,edge}` for one line, when its background is dark), `fx`.
 `fx`: `["hit", 0]` seconds into the line, or `["hit", "word"]`. Names: hit, whoosh, paper, pop, tick, clock, ding, stab, sting, chime, pen, splash, rumble, wind, fire, blip, power, buzz, glass, heart, riser (ends on the moment), roll (counter), coin, stamp, rip, down. Transitions add their own quiet sound.
-Vary speed, pitch and gap from line to line: that is what stops the voice sounding flat. Reword anything the checker mishears.
+Vary speed, pitch and gap from line to line: that is what stops the voice sounding flat.
+
+**Emotion.** `feel` reshapes the melody of one line: flat, sad, tender, curious, spark, excited, peak, awe, tense, happy, warm. For a personal story, plan an arc and move everything together: sad lines slow (0.88) with long gaps and `"mood":"low"`, curious `hope`, excited 1.1 and `drive`, a silent beat (`"music":0`) before the payoff, then happy and `joy`; let the colours go from grey to bright too. Use `feel` instead of `pitch`, not both. Keep neighbouring lines in the same family so it sounds like one person. Reword anything the checker mishears.
 
 ## scenes.js
 Canvas 2D in 1080x1920 units; everything in `story/kit.js` is global (its comments are the reference).

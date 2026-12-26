@@ -1,4 +1,4 @@
-"""Directed narration. Each line in story.json has its own say, speed, pitch (semitones), gap (pause after, s) and optional voice. voice.py <project>"""
+"""Directed narration. Each line in story.json has its own say, speed, pitch (semitones), gap (pause after, s) and optional voice and feel. voice.py <project>"""
 import json,os,subprocess as sp,sys,numpy as np,soundfile as sf
 D=sys.argv[1];LIB=os.environ['LIB'];J=json.load(open(D+'/story.json'));LN=J['lines']
 if J.get('quiz'):LN[0]['quiz']=J['quiz']   # the drawing page reads words.json only
@@ -8,12 +8,30 @@ os.makedirs(D+'/vo',exist_ok=True);dv=J.get('voice','bm_fable')
 json.dump([dict(id=l['id'],text=l.get('speak') or l['say'],voice=l.get('voice',dv),speed=l.get('speed',1.15),lang='en-gb' if l.get('voice',dv)[0]=='b' else 'en-us') for l in LN if l['say']],open(D+'/vo/lines.json','w'))
 r=sp.run([sys.executable,LIB+'/core/tts/tts.py',D+'/vo/lines.json',D+'/vo'],capture_output=True,text=True)
 if r.returncode:sys.exit(r.stderr[-800:])
+# feel: reshapes the melody of the line (the voice stays the same person): semitones up, melody size, end drift, lift in the middle
+FEEL=dict(flat=(-1.2,.6,-2.2,0),sad=(-2,.75,-3,.3),tender=(-.6,1,-1,.8),curious=(.2,1.35,1.8,.6),spark=(1.2,1.6,3,.8),excited=(2.2,1.6,.8,1.2),peak=(3,1.7,1.2,1.5),awe=(-.4,1.25,-.6,1.4),tense=(.6,1.2,-1.5,0),happy=(1.6,1.65,1,1.4),warm=(.2,1.35,-1,1.6))
+wrong=[l['feel'] for l in LN if l.get('feel') and l['feel'] not in FEEL]
+if wrong:sys.exit(f"unknown feel {wrong}. Use: {', '.join(FEEL)}")
+def perform(src,out,feel):
+    """True if the line was reshaped; without Praat the feel only moves the whole line up or down"""
+    try:import parselmouth as pm;from parselmouth.praat import call
+    except ImportError:print('note: feelings are weaker without the free praat-parselmouth package; run setup.sh again to add it');return False
+    up,size,end,lift=FEEL[feel];s=pm.Sound(src);d=s.duration;m=call(s,'To Manipulation',.01,65,420);p=call(m,'Extract pitch tier');n=call(p,'Get number of points')
+    if n<4:return False
+    T=[call(p,'Get time from index',i) for i in range(1,n+1)];q=np.array([12*np.log2(call(p,'Get value at index',i)/100) for i in range(1,n+1)]);c=np.median(q);new=call('Create PitchTier','p',0,d)
+    for x,v in zip(T,np.clip(q,c-9,c+9)):
+        u=x/d;w=c+8.5*np.tanh((v-c)*size/8.5)+up+end*max(0,(u-.55)/.45)**1.5+lift*np.sin(np.pi*u);call(new,'Add point',x,float(np.clip(100*2**(w/12),68,480)))
+    call([new,m],'Replace pitch tier');call(m,'Get resynthesis (overlap-add)').save(out,'WAV');return True
 from faster_whisper import WhisperModel
 W=WhisperModel('base.en',device='cpu',compute_type='int8');t=.25;out=[]
 for l in LN:
     if not l['say']:   # a silent card: "say":"", "hold": seconds
         d=l.get('hold',1.2);sf.write(f"{D}/vo/{l['id']}_d.wav",np.zeros(int(d*48000)),48000);out.append({**l,'at':round(t,3),'end':round(t+d,3),'words':[]});t+=d;continue
-    s=2**(l.get('pitch',0)/12);o=f"{D}/vo/{l['id']}_d.wav";sp.run(['ffmpeg','-v','error','-y','-i',f"{D}/vo/{l['id']}.wav",'-af',f'asetrate={24000*s:.0f},aresample=48000,atempo={1/s:.5f}',o],check=True)
+    src=f"{D}/vo/{l['id']}.wav";sem=l.get('pitch',0)
+    if l.get('feel'):
+        if perform(src,src[:-4]+'_p.wav',l['feel']):src=src[:-4]+'_p.wav'
+        else:sem+=FEEL[l['feel']][0]
+    s=2**(sem/12);o=f"{D}/vo/{l['id']}_d.wav";sp.run(['ffmpeg','-v','error','-y','-i',src,'-af',f'asetrate={24000*s:.0f},aresample=48000,atempo={1/s:.5f}',o],check=True)
     y,sr=sf.read(o);k=np.where(np.abs(y)>.012)[0];y=y[max(0,k[0]-int(.03*sr)):k[-1]+int(.07*sr)];sf.write(o,y,sr);d=len(y)/sr
     q,_=W.transcribe(o,word_timestamps=True);w=[(z.word.strip(),round(t+z.start,2),round(t+z.end,2)) for g in q for z in g.words]
     out.append({**l,'at':round(t,3),'end':round(t+d,3),'words':w});print(f"{l['id']} {t:5.2f}-{t+d:5.2f}  {' '.join(z[0] for z in w)}");t+=d+(l.get('think',3)+l.get('show',.68)-.15 if l.get('answer') else l.get('gap',.18))   # quiz line: thinking time, then the answer

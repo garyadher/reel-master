@@ -78,7 +78,7 @@ def checks(D):
     V=json.load(open(D/'vo/words.json'));J=json.load(open(D/'story.json'));dur=V[-1]['end']+J.get('tail',1.4);c=[]
     if not 15<=dur<=30.05:c.append(f'length {dur:.1f}s, aim for 15-30')
     sp_=[l.get('speed',1.15) for l in J['lines']];pi=[l.get('pitch',0) for l in J['lines']]
-    if len(set(sp_))<3 or max(pi)-min(pi)<1:c.append('voice direction is flat: vary speed, pitch and gap between lines')
+    if len({l.get('feel') for l in J['lines']})<3 and (len(set(sp_))<3 or max(pi)-min(pi)<1):c.append('voice direction is flat: vary speed, pitch and gap between lines')
     wps=sum(len(l['say'].split()) for l in J['lines'])/dur
     if wps>3.5:c.append(f'{wps:.1f} words a second is a rush: cut words, do not speed up')
     I=info(D)

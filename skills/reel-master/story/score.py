@@ -26,11 +26,20 @@ M={'noir':(112,50,[(0,3,7),(0,3,8),(5,8,12),(7,10,13)],(0,3,5,6,7,10),vibe,(0,3,
    'parlour':(126,55,[(0,4,7),(5,9,12),(7,11,14),(0,4,7)],(0,2,4,5,7,9,11),box,(0,None,None),'none',.09),'arcade':(138,45,[(0,3,7),(-4,0,3),(3,7,10),(-2,2,5)],(0,3,5,7,10),chip,(0,12,0,12),'chip',.05),
    'drive':(124,45,[(0,3,7,10),(-4,3,7,12),(3,7,10,14),(-2,2,5,10)],(0,3,5,7,10),pluck,(0,0,12,0),'house',.09),
    'wonder':(96,60,[(0,4,7),(9,12,16),(5,9,12),(7,11,14)],(0,2,4,7,9),box,(0,None,7,None),'pulse',.14)}
-bpm,root,CH,SC,lead,BS,dr,pl=M[J.get('mood','noir')];root+=J.get('key',0);BT=60/bpm;mus,fx,vo=bus(),bus(),bus()
+M['low']=(76,45,[(0,3,7,14),(-4,3,7,12)],(0,3,7,10),bell,(0,None,None,None),'none',.22)
+M['hope']=(100,48,[(0,4,7,14),(9,12,16),(5,9,12),(7,11,14)],(0,2,4,7,9),box,(0,None,7,None),'pulse',.14)
+M['joy']=(126,48,[(0,4,7,11),(7,11,14),(9,12,16),(5,9,12)],(0,2,4,7,9),box,(0,0,12,7),'house',.12)
+def use(m):   # a line can carry its own mood; the music changes there and stays until the next one
+    global cur,bpm,root,CH,SC,lead,BS,dr,pl,BT,n
+    if m not in M:sys.exit(f"unknown mood {m}. Use: {', '.join(M)}")
+    cur=m;bpm,root,CH,SC,lead,BS,dr,pl=M[m];root+=J.get('key',0);BT=60/bpm;n=len(BS)
+use(V[0].get('mood') or J.get('mood','noir'));mus,fx,vo=bus(),bus(),bus()
 spans=[(v['at']-.1 if i else 0,(V[i+1]['at']-.1 if i+1<len(V) else DUR),v) for i,v in enumerate(V)]
 lev=lambda t:next((v.get('music',1.) for a,b,v in spans if a<=t<b),1.)
-t=0.;k=0;last=root+24;n=len(BS)
+t=0.;k=0;last=root+24;turns=[(a,v['mood']) for a,b,v in spans if v.get('mood')]
+mood_at=lambda t:next((m for a,m in reversed(turns) if a<=t+.01),turns[0][1] if turns else cur)
 while t<DUR-.15:
+    if mood_at(t)!=cur:use(mood_at(t));k=0;last=root+24
     g=lev(t);bar=k//n;ch=CH[bar%len(CH)]
     if g>0:
         if k%n==0:put(mus,pad([root+c for c in ch],BT*n+.3),t,pl*g)
@@ -46,7 +55,7 @@ while t<DUR-.15:
         if dr=='pulse':put(mus,kick,t,.28*g*(k%4==0))
         if dr=='house':put(mus,kick,t,.46*g);put(mus,snap,t,.24*g*(k%2));put(mus,shk,t+BT/2,.10*g,.25);put(mus,shk,t+BT*.25,.04*g,-.3);put(mus,shk,t+BT*.75,.04*g,.3);[put(mus,pluck(root+12+ch[(k+q)%len(ch)]),t+q*BT/4,.10*g,.4*(-1)**q) for q in range(4)]
         if dr=='chip':put(mus,kick,t,.35*g*(k%2==0));put(mus,hp(noise(.03),4000)*dk(.03,.008),t+BT/2,.10*g)
-    t+=BT;k+=1
+    t=min([t+BT]+[a for a,m in turns if m!=cur and a>t+.02]);k+=1
 paper=lambda d=.3:norm(bp(noise(d),1200,7000)*np.hanning(int(round(d*SR))))
 FX={'hit':lambda t:(put(fx,norm(thump(1,58)),t,.55),put(fx,norm(click(.6)),t,.12)),'whoosh':lambda t:put(fx,whoosh(.35),t-.2,.30),'paper':lambda t:put(fx,paper(.3),t-.05,.18),'pop':lambda t:put(fx,norm(pop()),t,.28),
  'tick':lambda t:put(fx,norm(hp(click(1.1,.6),2200)),t,.14),'clock':lambda t:[put(fx,norm(hp(click(1.1 if i%2 else .9,.6),2200)),t+i*.25,.13) for i in range(6)],'ding':lambda t:put(fx,norm(ding(1)),t,.16),'stab':lambda t:put(mus,brass([root+c for c in CH[0]]+[root+12]),t,.30),
@@ -70,8 +79,9 @@ if os.path.exists(D+'/out/cuts.json'):
     for name,a in json.load(open(D+'/out/cuts.json')):
         if name in AUTO and all(abs(a-o)>.18 for o in own):FX[AUTO[name]](a+.12)
 for v in V:
+    if turns:use(mood_at(v['at']))
     for name,w in v.get('fx',[]):FX[name](max(0,when(v,w)-.02))
-    y,sr=sf.read(f"{D}/vo/{v['id']}_d.wav");put(vo,norm(compress(hp(soxr.resample(y,sr,SR),85),.2,3.2),.62),v['at'])
+    y,sr=sf.read(f"{D}/vo/{v['id']}_d.wav");put(vo,norm(compress(hp(soxr.resample(y,sr,SR),85),.2,3.2),.62)*v.get('vol',1),v['at'])
 for v in V:   # quiz lines: a tick for every second of the timer, then a bright answer
     if v.get('answer'):
         z=v['end']-.15;n=int(v.get('think',3))
