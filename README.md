@@ -1,119 +1,120 @@
 # Reel Master
 
-> **Newer version:** [Instagram Video Skill](https://github.com/garyadher/instagram-video-skill) by Giridhar Venkateswaran makes 15-30 second narrated stories, timed quizzes and picture posts, and includes an LM Studio version. This repository keeps the original 10-second paper-cut loop.
+**Type one sentence. Get a finished vertical video.** Script, voice, animation, captions, music and quality checks, made on your own computer by Claude.
 
-A Claude Code skill that turns **one short script file** into a finished 10-second vertical reel: paper-cut visuals, original music, narration, a seamless loop and an automatic quality check.
+Created by **Giridhar Venkateswaran**.
 
-![Four example reels](media/preview.gif)
+![Example videos made with the skill](media/preview.gif)
 
-*The four bundled examples, each made from a script of 40 lines or fewer.*
+> "Make a Sherlock Holmes quiz with 5 questions that get harder."
 
-## Why it exists
+That is the whole prompt. You get a 1440x2560 MP4 and a caption, ready for Instagram Reels, TikTok or YouTube Shorts.
 
-Coding a reel from scratch looks great but is slow, and the slow part isn't rendering. It's an AI writing hundreds of lines of scene code, looking at it, and fixing it, every time. Reel Master moves that work into an engine written once. Claude writes the idea; the engine does the rest.
+## No paid video tools
 
-The same Sherlock Holmes concept, made both ways:
+You don't need Seedance or another AI video generator, a stock library, a voice subscription, a music licence or an editing app. The pictures are drawn by code, the music is composed for each video, and the voice runs on your computer. No credits are used up, and there is no watermark.
 
-| | Coded by hand | Reel Master |
-|---|---|---|
-| Written for the reel | 19.1 KB of scene and music code | 1.7 KB script |
-| Preview of all key moments | assembled by hand | one image, about 4 to 10 s |
-| Final 1440x2560 build | separate steps | one command, about 15 s |
+You do need Claude (this is a Claude skill), or the [LM Studio version](https://github.com/garyadher/instagram-video-skill/tree/main/lm-studio), which uses a free model running on your own machine.
 
-Times are from one Apple M5 Max and will be longer on other machines. The script is about a tenth of the size; total token use also depends on your prompt and revisions and has not been benchmarked. The hand-coded version is more detailed, which is the trade-off.
+## What it makes
+
+| | |
+|---|---|
+| **Timed quizzes** | 5 questions, each harder. The voice reads each one in full, a 3-second timer ticks, the answer lands. Fonts, colours and pictures match the subject |
+| **Narrated stories** | One surprising fact in 15-30 seconds, with a new picture for every thought |
+| **Picture posts** | 6-9 swipeable images, plus a silent reel ready for a trending track |
+| **Whole series** | A week of videos in one request, each with a different look, voice and transitions |
+
+Inside every video:
+- 19 transitions with matching sounds: page turns, ink, tears, glitch, zoom, spin and more
+- Moving type, counters, charts, arrows, highlighters, confetti and countdown timers
+- About 120 ready-made drawn objects, 17 quiz rooms and 7 quiz themes. Claude can draw new ones
+- 8 narrator voices, with speed and pitch directed line by line
+- Captions timed to the spoken words
+- Original music in 8 moods
+- Automatic checks for length, loudness, black or frozen frames, pacing, and whether the narration can be understood
 
 ## Install
 
-In Claude Code:
-
+**Claude Code**
 ```
 /plugin marketplace add garyadher/reel-master
 /plugin install reel-master@reel-master
 ```
-
 Or copy `skills/reel-master` into `~/.claude/skills/`.
 
-You also need Node 20+, Python 3, ffmpeg 7+ and Lemo-Opuscar with its voice package:
-
+**One-time setup.** Say *"Set up Reel Master"* and Claude will walk you through it. You need Node 20+, Python 3.10+, ffmpeg 7+ and the free Lemo-Opuscar library:
 ```sh
 git clone https://github.com/lemomo-ai/lemo-opuscar ~/lemo-opuscar
 sh ~/lemo-opuscar/plugin/skills/lemo-opuscar/scripts/setup.sh deps voice
 ```
 
-So far it has been tested on macOS with Apple silicon only.
+**LM Studio** (local model, no Claude): see [the LM Studio folder](https://github.com/garyadher/instagram-video-skill/tree/main/lm-studio).
 
-## Use
+## How to prompt it
 
-Just ask: *"Make me a reel about why Frankenstein isn't the monster."* Or run it yourself:
+Start simple:
+- *Make me a reel about why Frankenstein isn't the monster.*
+- *Make a hard quiz about ancient Rome.*
+- *Turn this quote into a reel: "..."*
+- *Make a carousel: which classic house would you spend a night in?*
 
-```sh
-R=skills/reel-master/scripts/reel.py
-python3 $R new my-reel --from myth     # myth, clues, quote or cut
-python3 $R draft my-reel               # checks + one contact sheet
-python3 $R build my-reel               # final film; --no-voice for music only
-```
+Add direction when you want it. **Subject + format + mood + who it's for** works well:
+- *Make a 25-second reel about how coffee reached Europe. Vintage map style, calm British voice, for coffee lovers.*
+- *Make a Jane Austen quiz. Soft paper look, easy first question, a last question only real fans will know.*
+- *Make a reel about the Antikythera mechanism. Dark and mysterious, end with a question people will argue about.*
+
+Change it in plain words:
+- *Make question 4 harder.* / *Use a deeper voice.* / *The third picture should be a ship in a storm.* / *Give me three different hooks.*
+
+## Automate it
+
+- *Plan and make 7 reels on Greek myths, one per day, each in a different style.*
+- *Every morning at 7, make one quiz from the topics in topics.txt and save it to my Reels folder.*
+- *Make next week's videos, then schedule them with my Buffer connection. Show me the dates first.*
+
+Recurring jobs use Claude's scheduled tasks and need your computer to be on. The skill makes the files. Posting needs a scheduler you have connected yourself.
 
 ## How it works
 
 ```
-reel.json ──► script checks ──► narration (sped up to fit, or rejected)
-    │                               │
-    ├──► paper engine ──► 300 frames, 6 browsers in parallel ──┐
-    └──► score + effects, from the same beats ─────────────────┴──► mix ──► quality report
+your sentence -> story.json + scenes.js -> voice -> word timings -> music + drawing -> checks -> MP4
 ```
 
-1. **Everything is timed in beats.** The reel is 16 beats at 96 bpm, which is exactly 10 seconds. `at: 9` means "lands on beat 9", and both the picture and the sound effects read that number, so they can't drift apart.
-2. **Layout is automatic.** Text is sized to fit an area kept clear of Instagram's buttons and caption.
-3. **The script is checked before rendering.** It flags text that is up too briefly to read, overlapping text, more than three big impacts, a missing opening hook, and a broken loop.
-4. **Music is original.** It is synthesised per reel in one of five moods, so there is no track to license.
-5. **The final film is measured.** Size and frame count, loudness (-14 LUFS), black frames, loop smoothness, impact timing, and whether speech recognition hears the narration word for word.
-
-A minimal script:
+Claude writes two short files. The kit does the rest. A quiz needs only the first file:
 
 ```json
-{
- "slug": "my-reel", "look": "crimson-gothic", "scene": "manor", "mood": "sly",
- "items": [
-  {"at": 0, "to": 4, "lines": ["Frankenstein", "!is NOT", "the monster"], "say": "Frankenstein is not the monster."},
-  {"kind": "stamp", "at": 7, "to": 9, "slot": "mid", "lines": ["He has no name."]}
- ]
-}
+{"ask": ["Where does Holmes", "keep his tobacco?"], "answer": "A PERSIAN SLIPPER",
+ "level": "TRICKY", "room": "study", "object": "pipe"}
 ```
 
-See [SKILL.md](skills/reel-master/SKILL.md) for every option and [extras.md](skills/reel-master/references/extras.md) for custom props and imported clips.
+You can also run it by hand:
+```sh
+S=skills/reel-master/scripts/story.py
+python3 $S new my-quiz --quiz     # or --photo, or nothing for a story
+python3 $S draft my-quiz          # voice, timing and one sheet of every picture
+python3 $S build my-quiz          # the finished video
+```
 
-## What it takes from each tool
+## New in 2.0
 
-| Tool | What it's best at | What Reel Master uses |
-|---|---|---|
-| **Lemo-Opuscar** | Distinctive art styles rendered from code | The paper-cut renderer, narration and loudness mastering. This is the foundation. |
-| **video-shotcraft** | Direction: pacing, focus, restraint | Its principles, turned into automatic checks and defaults |
-| **librosa** | Measuring music | Confirms impacts land on the beat |
-| **pixelfx** | Hundreds of ready-made pixel effects | Optional accents, imported with one command |
-| **Manim** | Precise maths and diagram animation | Optional transparent clips |
-| **Remotion** | React video, real footage, captions | Not included. Its frames can be imported. |
-| **Blender** | Full 3D | Not included. Its frames can be imported. |
+- Narrated 15-30 second stories with a new picture for every thought, moving type, charts and 19 transitions
+- Timed quizzes: whole question read aloud, 3-second timer, 7 themes, 17 rooms, about 120 drawn objects
+- Picture posts for carousels
+- Automatic pacing, loudness and narration checks
+- The original 10-second paper-cut loop is still here: ask for "the 10-second loop"
 
-## When to use something else
-
-Reel Master is built to be the quickest route to one thing: a short, polished, text-led reel. It does not replace the tools above.
-
-- Longer films, or any of Lemo-Opuscar's dozens of other styles: **Lemo-Opuscar**
-- Product demos from real web pages: **video-shotcraft**
-- Your own footage, or word-by-word captions: **Remotion**
-- Maths explainers: **Manim**
-- Realistic 3D: **Blender**
+The same engine, packaged with an LM Studio version, is at [Instagram Video Skill](https://github.com/garyadher/instagram-video-skill).
 
 ## Good to know
 
-- The narrator is a computer-generated voice. Platforms have their own rules on labelling AI audio, so check them before posting.
-- The checks can't judge whether the music and voice sound good. Listen once before you post.
-- Check your facts and quotations. The tool can't.
-
-## Contributing
-
-Issues and pull requests are welcome. New looks go in `engine/looks.js`, scenes in `engine/scenes.js` and hero props in `engine/heroes.js`. Please include a draft contact sheet.
+- Tested on macOS with Apple silicon only. Linux should work but hasn't been tried. It can't render inside a phone app.
+- The style is illustrated motion graphics, not realistic footage or people.
+- The voice is computer-generated. Each platform has its own rules on labelling AI content, so check them.
+- Claude is told to check facts against sources, but read the script before you post. Listen once too: the checks can't judge taste.
+- For books, films and brands you don't own, stick to facts and your own drawings.
+- No tool can promise views. This one makes it quick to try more ideas.
 
 ## License
 
-MIT. See [NOTICE.md](NOTICE.md) for credits and third-party licenses.
+MIT, © 2026 Giridhar Venkateswaran. If you share or build on it, keep the license notice. Credits for other projects are in [NOTICE.md](NOTICE.md).

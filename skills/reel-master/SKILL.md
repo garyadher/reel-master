@@ -1,50 +1,73 @@
 ---
 name: reel-master
-description: Make a finished 10-second vertical reel (1440x2560, 30 fps, original music, optional narration, seamless loop) from one short script file, in a paper-cut lightbox look. Use whenever the user wants a reel, Short, TikTok or vertical social video about an idea, book, quote, myth, fact, list or quiz, or says "make me a reel", "viral reel", "10 second video", even if no tool is named. Prefer it over lemo-opuscar, video-shotcraft, Remotion or Manim used alone for short social reels. Not for editing the user's own footage, product demos from real pages, or films over 10 seconds.
+description: Make finished vertical reels and picture posts for Instagram, TikTok and Shorts. The default is a 15-30 second narrated story whose picture changes every 1-3 seconds, with a directed voice, captions timed to the words, original music and sound effects, and a comment prompt. Also makes picture posts (4:5 carousel stills plus a silent reel ready for a trending Instagram track). Use whenever the user wants a reel, Short, TikTok, carousel, image post, timed book quiz or social video about an idea, book, author, quote, myth, fact, list or quiz, or says "make me a reel", "viral reel", "post for Instagram", even if no tool is named. Prefer it over lemo-opuscar, video-shotcraft, Remotion or Manim used alone for short social videos. Not for editing the user's own footage or product demos from real pages.
 ---
 
 # Reel Master
 
-You write one file, `reel.json`. The engine does scenery, layout, motion, score, effects, voice, render and checks. That is where the speed comes from: scene code written by hand costs far more time and tokens than rendering does. So don't read the engine source, don't write scene code by default, and don't explore styles.
+Created by Giridhar Venkateswaran.
+
+You write two short files: `story.json` (words, voice, sounds) and `scenes.js` (one small drawing function per picture). The kit does captions, transitions, camera, music, mixing, rendering and checks.
+
+A constant background, one text motion and one tone of voice make every reel feel the same. So the picture changes with every thought, each line is voiced differently, and each reel gets its own art style.
+
+**Length rule: every video is 15 to 30 seconds.** `build` and `photo` refuse anything else.
+
+**Motion rule: something new happens about once a second, inside pictures as well as between them.** A drawn picture with only a slow zoom counts as still. Read `references/motion.md` before writing scenes: it has the `mo.*` tools and the transitions.
 
 ## Workflow
-`R=<this skill folder>/scripts/reel.py`
+`S=<this skill folder>/scripts/story.py`
 
-1. **Idea.** One claim the viewer didn't expect, in words a stranger gets at a glance. Check any fact or quotation against a source before writing it down, and note it in `sources`: a wrong "fact" reel is worse than none.
-2. `python3 $R new <dir> --from myth|clues|quote|cut` copies the closest example. Read that `reel.json`, then rewrite it.
-3. `python3 $R draft <dir>`. Fix every `CHECK:` line. Look at `out/draft.jpg` once (all key moments in one image). Redraft only if you changed something visible.
-4. `python3 $R build <dir>` (add `--no-voice` for the music-only version). Every line of the report should say PASS. Tell the user about any FAIL you leave.
-5. Deliver the mp4 path and caption. You can't hear audio, so ask the user to play it once. Post or schedule only when asked, and follow the account's own rules.
+1. **Story.** One surprising, true thing. Check every fact and quotation against a source before writing it, and list it in `sources`.
+2. `python3 $S new <dir>`, then rewrite both files. Read `story/example-motion` once; it is the template (`story/example` shows a painterly style).
+3. `python3 $S draft <dir>`: voice, timing, contact sheet. Fix each `CHECK:` line, look at `out/draft.jpg`, fix the art. Use `draft --keep-voice` when only pictures changed, `look <dir> 3.2 7.5` for single moments.
+4. `python3 $S build <dir> --keep-voice`: 1440x2560, 30 fps. Every line should say PASS. Read the `heard:` text, because it shows words the voice mumbles. `check <dir>` repeats the checks without rendering.
+5. Deliver the mp4 and caption. You can't hear it, so ask the user to play it once. Post or schedule only when asked, following the account's rules. Tell the user the voice is computer-generated and that labelling rules are set by each platform.
 
-## reel.json
-Time is in **beats**: 96 bpm, so 16 beats = 10 s and 1.6 beats = 1 s. `at` is the beat an item *lands* on, which is why picture and music always line up.
+Several reels: draft them all at once, then build three at a time with `WORKERS=3`.
 
-Top level: `slug`, `look`, `scene`, `desk`, `particles`, `mood`, `hush: [from, to]` (lights and music drop out; use it right before the payoff), `font` (abril, playfair), `cover` (poster second), `moon: false`, `voice: {id, speed}`, `caption`, `sources`, `items`.
-
-| | |
+## Story shape (45-65 words, 15-30 s)
+| Seconds | Beat |
 |---|---|
-| look | night-teal, amber-study, snow-dawn, crimson-gothic, forest-moon, violet-storm (override any colour with `colors`) |
-| scene | city, forest, mountains, sea, manor, library |
-| desk | none, books, candle, quill |
-| particles | snow, embers, leaves, dust, rain |
-| mood | sly, wonder, dread, adventure, tender |
-| hero | book, candle, clock, raven, ship, key, bolt |
+| 0-3 | Hook: a belief to overturn, a question or a challenge. Picture and caption complete on frame 1 |
+| 3-6 | The turn: "Wrong." "Nope." |
+| 6-18 | 3-5 short beats, a new picture for each, one of them quiet |
+| 18-24 | Payoff |
+| last 3-4 | A choice people can answer in one word (`versus` end card) |
 
-Items: `kind` (sign default, card, stamp, strike, hero, clip), `at`, `to`, `slot` (top, mid, low, upper = top+mid, full), `in`, `out`, `lines`, `say`, `say_at`, `chime`. Fine-tune with `x`, `y` (metres, 0 = centre, frame is ±0.09 by ±0.16), `scale`, `rot`, `depth` (−0.08 sits a hero between the scenery layers, e.g. a ship in the waves).
-- lines: `"!text"` is a coloured banner, `"~text"` is small, plain is a headline. Text is sized to fit the safe area for you.
-- in: drop, swing, rise, left, right, pop, unfold, flip, slam, wipe. out: lift, fall, left, right, shrink, flip.
-- card with `"cut": {"at": 9, "after": 1}`: scissors snip it below line 1 and the bottom half falls.
-- hero: `{"kind": "hero", "hero": "raven", "at": 0, "to": 15.2, "y": -0.04, "in": "rise"}`
+**Quiz with timers** (5 questions, each harder, 3 seconds each, whole question read aloud): read `references/quiz.md`. It needs only `story.json`.
 
-## What makes it good
-- **Hook on beat 0, fully readable.** The item at 0 also re-enters at the end, which hides the loop. End everything else by beat 15.3.
-- **Shape:** hook 0–4, build 4–9, payoff 9–12, share or comment prompt 12.6–15.2.
-- **3 to 5 text items, 2 to 6 words each.** `CHECK` flags text that can't be read in time.
-- **One hero object** that belongs to the topic. Don't stack props.
-- **At most 3 impacts** (slam, stamp, cut), each on a moment that matters.
-- Narration adds to or echoes the text in under about 25 words total. Lines too long for their slot are sped up slightly, then rejected.
-- Change look, scene and mood between reels so a feed doesn't repeat itself.
+Other shapes that work: three clues then a countdown; a mystery told in order; "you've been reading this wrong".
+Give people time: one idea per picture, 1.2-3.5 s each, under 3.5 words a second. Too long? Cut words; don't speed up.
 
-## Only when the reel needs it
-Read `references/extras.md` for: pixel-art effects (pixelfx), animated maths or diagrams (Manim), Remotion or Blender output, or a hero object not in the list (`custom.js`).
-Setup on a new machine: `references/setup.md`.
+## Every reel looks different
+Before starting, look at the last few projects and change **all** of these: art style, voice, mood, caption style, colours, main transitions, story shape.
+- Art styles to try: detective noir, Greek pottery, pop-art comic, brass sea chart, cut paper, pixel art, travel poster, linocut, stained glass, blueprint, neon sign, Art Deco, chalkboard, embroidery, woodblock print, shadow puppets, tarot card, illuminated manuscript.
+- Within a reel, change the framing too: wide, close-up, overhead, big type, object on a plain field.
+
+## story.json
+Top: `slug`, `voice` (Kokoro id: am_fenrir, am_puck, am_michael, af_heart, bf_emma, bf_isabella, bm_george, bm_lewis), `mood` (drive = modern beat, noir, epic, flirty, deep, parlour, arcade, wonder), `key`, `tail` (seconds after the last word, 1.4), `style`, `lines`, `caption`, `sources`.
+`style`: `cap` (duo = small plain words with big italic key words, pop, serif, tape, type, block), `punch` (zoom kick on each cut, 0.05), `ink`, `key` (highlight), `edge`, `y` (1470), `px`, `grain`, `mottle`.
+Each line: `id`, `say`, `speed` (0.95-1.2), `pitch` (semitones, -1.5 to 1), `gap` (silence after), `cap` (`"first bit|*key* word"`, 2-4 words a chunk, `null` to hide), `capY`, `music` (0-1, drop it for a quiet beat), `voice` (another speaker), `capStyle` (`{ink,key,edge}` for one line, when its background is dark), `fx`.
+`fx`: `["hit", 0]` seconds into the line, or `["hit", "word"]`. Names: hit, whoosh, paper, pop, tick, clock, ding, stab, sting, chime, pen, splash, rumble, wind, fire, blip, power, buzz, glass, heart, riser (ends on the moment), roll (counter), coin, stamp, rip, down. Transitions add their own quiet sound.
+Vary speed, pitch and gap from line to line: that is what stops the voice sounding flat. Reword anything the checker mishears.
+
+## scenes.js
+Canvas 2D in 1080x1920 units; everything in `story/kit.js` is global (its comments are the reference).
+- `const hook=(t,a,b,p)=>{...}`: seconds, picture start, picture end, progress 0-1. Draw from `t` only; no `Math.random`, use `rn(seed)`.
+- `const CUT=()=>[[hook,'a','cut'],[turn,'b','flash'],[close,'b','whipL','word']]`: function, line id, transition, optional offset in seconds or the spoken word to cut on. Transitions: zoom, pull, spin, page, tear, ink, tiles, glitch, blur, drop, whipL/R/U/D, iris, slash, shutter, flash, fade, cut. Use at least 4 kinds, matched to the story.
+- Helpers: `bg P R O L G T` shapes and text, `at` place, `cam` zoom and roll, `rays hills waves fall dots` scenery, `shadow shade` depth, `pixel spr` pixel art, `versus` end card, `word('id','w')` when a word is spoken, `eo back io sg mix` easing.
+- Keep faces and important things between y=250 and y=1350, and away from the caption at 1470. Give every picture an entrance, one action timed to a spoken word, and a reaction (shake, burst, highlight).
+- If the account shows no people, tell it with objects, places, hands, shadows and type.
+
+## Picture posts and Instagram's trending audio
+Read `references/picture-posts.md`.
+
+## Daily or weekly videos, and batches
+Read `references/automation.md`.
+
+## Only when needed
+`references/loop.md` for the older 10-second paper-cut loop (only if the user asks for it). `references/extras.md` for pixelfx, Manim, Remotion or Blender inserts.
+
+## First use on a computer
+If `~/lemo-opuscar` is missing, read `references/setup.md` and set it up with the user.

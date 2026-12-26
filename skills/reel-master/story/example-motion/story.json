@@ -1,0 +1,22 @@
+{
+ "slug": "christmas-carol",
+ "voice": "am_michael",
+ "mood": "drive",
+ "tail": 1.7,
+ "style": {"cap": "duo", "ink": "#15130f", "key": "#c8102e", "edge": "#f3efe6", "mottle": 0.12, "grain": 0.07, "punch": 0.06, "y": 1480},
+ "lines": [
+  {"id": "a", "say": "This book sold out by Christmas Eve.", "speed": 1.14, "pitch": 0.5, "gap": 0.2, "cap": "This book *sold out*|by *Christmas Eve*", "fx": [["roll", 0.1], ["stamp", "out"]]},
+  {"id": "b", "say": "So why was Charles Dickens so disappointed?", "speed": 1.08, "pitch": -0.4, "gap": 0.26, "cap": "So why was|*Charles Dickens*|so *disappointed?*", "music": 0.5, "fx": [["pen", "disap"]]},
+  {"id": "c", "say": "He wrote it in six weeks.", "speed": 1.16, "pitch": 0.3, "gap": 0.2, "cap": "He wrote it|in *six weeks*", "capStyle": {"ink": "#f3efe6", "key": "#ffc94d", "edge": ""}, "fx": [["clock", 0]]},
+  {"id": "d", "say": "And he wanted it beautiful.", "speed": 0.98, "pitch": 0.8, "gap": 0.24, "cap": null, "fx": [["chime", "beaut"]]},
+  {"id": "e", "say": "Gold cover. Gold edges. Pictures coloured by hand.", "speed": 1.1, "pitch": 0, "gap": 0.24, "cap": "Gold *cover*|Gold *edges*|Pictures coloured *by hand*", "capStyle": {"ink": "#f3efe6", "key": "#ffc94d", "edge": "#15130f"}, "fx": [["ding", 0], ["ding", "edges"]]},
+  {"id": "f", "say": "The price? Just five shillings.", "speed": 1.12, "pitch": 0.9, "gap": 0.26, "cap": "The price?|Just *five shillings*", "fx": [["coin", "five"], ["coin", "shill"]]},
+  {"id": "g", "say": "He hoped to make a thousand pounds.", "speed": 1.06, "pitch": 0.4, "gap": 0.2, "cap": "He *hoped* to make|a *thousand pounds*", "fx": [["roll", 0.3]]},
+  {"id": "h", "say": "He made two hundred and thirty.", "speed": 0.97, "pitch": -1.1, "gap": 0.42, "cap": "He *made*|two hundred and *thirty*", "music": 0.2, "fx": [["down", 0.5], ["hit", 1.42]]},
+  {"id": "i", "say": "Turns out, pretty books are expensive.", "speed": 1.1, "pitch": 0.2, "gap": 0.28, "cap": "Turns out,|*pretty* books|are *expensive*", "fx": [["hit", "expens"]]},
+  {"id": "j", "say": "Would you buy the pretty one?", "speed": 1.12, "pitch": 0.7, "gap": 0.12, "cap": null, "fx": []},
+  {"id": "k", "say": "Or the cheap one?", "speed": 1.02, "pitch": -0.3, "gap": 0, "cap": null, "fx": [["pop", "end"]]}
+ ],
+ "caption": "A Christmas Carol sold out by Christmas Eve 1843. Dickens still barely made any money from it. 🎄📕\n\nHe'd set his heart on £1,000. The first 6,000 copies made him £230.\n\nPretty edition or cheap edition: which one are you buying? One word 👇\n\n#achristmascarol #charlesdickens #bookstagram #bookreels #classicbooks #prettybooks #specialeditions #bookhistory #booktrivia #booklover #bookish",
+ "sources": "Forster, Life of Charles Dickens (Gutenberg 25851), Dickens's letter of 10 Feb 1844: 'The first six thousand copies show a profit of L230! ... I had set my heart and soul upon a Thousand, clear. What a wonderful thing it is, that such a great success should occasion me such intolerable anxiety and disappointment!' Published 19 Dec 1843, 6,000 copies sold out by Christmas Eve; five shillings; about six weeks to write (OUP blog, Sotheby's). Gilt cover lettering, gilt edges, four hand-coloured plates (PBFA and ABAA descriptions of the first edition)."
+}

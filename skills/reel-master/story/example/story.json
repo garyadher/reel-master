@@ -1,0 +1,200 @@
+{
+ "slug": "trojan-horse",
+ "voice": "am_fenrir",
+ "mood": "epic",
+ "style": {
+  "cap": "block",
+  "ink": "#f6e3b8",
+  "key": "#ffb03a",
+  "edge": "#1a100c",
+  "mottle": 0.9,
+  "grain": 0.16
+ },
+ "lines": [
+  {
+   "id": "a",
+   "say": "The Iliad ends with the Trojan Horse, right?",
+   "speed": 1.12,
+   "pitch": 0.6,
+   "gap": 0.22,
+   "cap": "The *Iliad* ends|with the *Trojan Horse*|right?",
+   "fx": [
+    [
+     "rumble",
+     0.1
+    ],
+    [
+     "whoosh",
+     0.2
+    ]
+   ]
+  },
+  {
+   "id": "b",
+   "say": "Wrong. It isn't even in there.",
+   "speed": 1.05,
+   "pitch": -0.8,
+   "gap": 0.28,
+   "cap": "*Wrong.*|It isn't even in there",
+   "fx": [
+    [
+     "hit",
+     0
+    ],
+    [
+     "stab",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "c",
+   "say": "No horse. No trick. No burning city.",
+   "speed": 1.08,
+   "pitch": 0.3,
+   "gap": 0.3,
+   "cap": "No *horse*|No *trick*|No *burning city*",
+   "fx": [
+    [
+     "hit",
+     "horse"
+    ],
+    [
+     "hit",
+     "trick"
+    ],
+    [
+     "hit",
+     "burning"
+    ]
+   ],
+   "capY": 1530
+  },
+  {
+   "id": "d",
+   "say": "Homer stops at a funeral.",
+   "speed": 0.98,
+   "pitch": -1.0,
+   "gap": 0.3,
+   "cap": "Homer stops|at a *funeral*",
+   "fx": [
+    [
+     "fire",
+     0
+    ],
+    [
+     "fire",
+     1.2
+    ]
+   ],
+   "music": 0.45
+  },
+  {
+   "id": "e",
+   "say": "Troy's walls? Still standing.",
+   "speed": 1.08,
+   "pitch": 0.4,
+   "gap": 0.34,
+   "cap": "Troy's walls?|*Still standing*",
+   "fx": [
+    [
+     "whoosh",
+     0
+    ],
+    [
+     "hit",
+     "still"
+    ]
+   ]
+  },
+  {
+   "id": "f",
+   "say": "So where's the horse?",
+   "speed": 1.05,
+   "pitch": 0.9,
+   "gap": 0.3,
+   "cap": "So where's|the *horse?*",
+   "fx": [
+    [
+     "wind",
+     0
+    ],
+    [
+     "pop",
+     "horse"
+    ]
+   ],
+   "music": 0.3
+  },
+  {
+   "id": "g",
+   "say": "In the Odyssey. Years later, sung at a feast.",
+   "speed": 1.12,
+   "pitch": 0.2,
+   "gap": 0.26,
+   "cap": "In the *Odyssey*|Years later|sung at a *feast*",
+   "fx": [
+    [
+     "splash",
+     0
+    ],
+    [
+     "chime",
+     "sung"
+    ]
+   ]
+  },
+  {
+   "id": "h",
+   "say": "The war's most famous trick... is a flashback.",
+   "speed": 1.06,
+   "pitch": -0.4,
+   "gap": 0.42,
+   "cap": "The war's most|famous *trick*|is a *flashback*",
+   "fx": [
+    [
+     "whoosh",
+     0
+    ],
+    [
+     "sting",
+     "flash"
+    ]
+   ]
+  },
+  {
+   "id": "i",
+   "say": "Are you team Iliad?",
+   "speed": 1.12,
+   "pitch": 0.6,
+   "gap": 0.12,
+   "cap": null,
+   "fx": [
+    [
+     "hit",
+     0
+    ]
+   ]
+  },
+  {
+   "id": "j",
+   "say": "Or team Odyssey?",
+   "speed": 1.02,
+   "pitch": -0.2,
+   "gap": 0,
+   "cap": null,
+   "fx": [
+    [
+     "hit",
+     0
+    ],
+    [
+     "pop",
+     "end"
+    ]
+   ]
+  }
+ ],
+ "caption": "The Trojan Horse isn't in the Iliad. 🐴 The poem stops at Hector's funeral, with Troy still standing. The horse turns up in the Odyssey, told as a memory.\n\nIliad or Odyssey: which one would you pick up first? Tell me in the comments 👇\n\n#theiliad #theodyssey #homer #greekmythology #trojanhorse #bookstagram #bookreels #classicbooks #booktrivia #booklover #bookish #readingcommunity #amreading",
+ "sources": "Iliad, tr. Butler (Gutenberg 2199): no wooden horse; last line is Hector's funeral. Odyssey, tr. Butler (Gutenberg 1727), books IV and VIII: the wooden horse."
+}

@@ -1,0 +1,44 @@
+{
+ "slug": "one-night-inside-a-book",
+ "slides": [
+  {
+   "id": "cover",
+   "hold": 2.6
+  },
+  {
+   "id": "pemberley",
+   "hold": 2.6
+  },
+  {
+   "id": "nautilus",
+   "hold": 2.6
+  },
+  {
+   "id": "baker",
+   "hold": 2.6
+  },
+  {
+   "id": "wood",
+   "hold": 2.6
+  },
+  {
+   "id": "pick",
+   "hold": 2.6
+  }
+ ],
+ "tail": 0,
+ "style": {
+  "mottle": 0.9,
+  "grain": 0.2
+ },
+ "caption": "You get one night inside a book. Where are you going? \ud83e\uddf3\n\n1. Pemberley, for the lake and the very proud host\n2. The Nautilus, for the 12,000 books on board\n3. 221B Baker Street, for the fog and the violin\n4. The wood near Athens, where one guest wakes up with a donkey's head\n\n1, 2, 3 or 4? Tell me in the comments \ud83d\udc47\n\n#bookstagram #bookreels #classicbooks #prideandprejudice #sherlockholmes #julesverne #shakespeare #booklover #bookish #bookworm #readersofinstagram #bookcommunity",
+ "sources": "Pride and Prejudice (Gutenberg 1342); Twenty Thousand Leagues, library of 12,000 volumes (Gutenberg 164); Sherlock Holmes (Gutenberg 1661, 244); A Midsummer Night's Dream (Gutenberg 1514).",
+ "instagram_audio": {
+  "audioId": "1316934697184259",
+  "title": "Vintage Emotions",
+  "type": "music",
+  "duration": 61588,
+  "displayArtist": "Fellow Travelers",
+  "creatorUsername": null
+ }
+}

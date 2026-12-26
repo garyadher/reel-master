@@ -1,0 +1,142 @@
+{
+ "slug": "sherlock-quiz",
+ "voice": "bm_george",
+ "mood": "noir",
+ "key": 0,
+ "tail": 0.55,
+ "quiz": {
+  "theme": "gaslight",
+  "title": "SHERLOCK HOLMES",
+  "sub": "THE BAKER STREET QUIZ",
+  "hook": [
+   "Only true fans",
+   "get number 5"
+  ],
+  "room": "street",
+  "object": "pipe",
+  "next": "Try it on a friend",
+  "mix": 1,
+  "tone": 1
+ },
+ "style": {
+  "cap": "serif",
+  "mottle": 0.6,
+  "grain": 0.12,
+  "punch": 0.05
+ },
+ "lines": [
+  {
+   "id": "h",
+   "say": "Only true fans get number five.",
+   "speed": 1.2,
+   "pitch": -0.2,
+   "gap": 0.12,
+   "cap": null,
+   "fx": [
+    [
+     "chime",
+     0.1
+    ]
+   ]
+  },
+  {
+   "id": "q1",
+   "ask": [
+    "Which street does",
+    "Holmes live on?"
+   ],
+   "answer": "BAKER STREET",
+   "level": "EASY",
+   "room": "street",
+   "object": "door",
+   "speed": 1.24,
+   "pitch": 0.5,
+   "cap": null,
+   "music": 0.7
+  },
+  {
+   "id": "q2",
+   "ask": [
+    "Which instrument",
+    "does Holmes play?"
+   ],
+   "answer": "THE VIOLIN",
+   "level": "WARMING UP",
+   "room": "study",
+   "object": "question",
+   "speed": 1.2,
+   "pitch": 0.1,
+   "cap": null,
+   "music": 0.7,
+   "reveal": "violin"
+  },
+  {
+   "id": "q3",
+   "ask": [
+    "Where does Holmes",
+    "keep his tobacco?"
+   ],
+   "answer": "A PERSIAN SLIPPER",
+   "level": "TRICKY",
+   "room": "study",
+   "object": "pipe",
+   "speed": 1.22,
+   "pitch": -0.2,
+   "cap": null,
+   "music": 0.7,
+   "tone": 4
+  },
+  {
+   "id": "q4",
+   "ask": [
+    "Which club did",
+    "Mycroft help found?"
+   ],
+   "answer": "THE DIOGENES CLUB",
+   "level": "HARD",
+   "room": "shelves",
+   "object": "chair",
+   "speed": 1.18,
+   "pitch": -0.5,
+   "cap": null,
+   "music": 0.6
+  },
+  {
+   "id": "q5",
+   "ask": [
+    "How many steps lead",
+    "up to his rooms?"
+   ],
+   "answer": "17",
+   "level": "TRUE FANS ONLY",
+   "room": "stage",
+   "object": "footprints",
+   "speed": 1.2,
+   "pitch": -0.9,
+   "cap": null,
+   "music": 0.4,
+   "tone": 5,
+   "last": true
+  },
+  {
+   "id": "o",
+   "say": "",
+   "hold": 1.0,
+   "speed": 1.14,
+   "pitch": 0.5,
+   "cap": null,
+   "fx": [
+    [
+     "chime",
+     0.1
+    ],
+    [
+     "pop",
+     0.5
+    ]
+   ]
+  }
+ ],
+ "caption": "Sherlock Holmes quiz. 5 questions, 3 seconds each, and number 5 is only for true fans. 🔎\n\nComment your score out of 5.\n\n#sherlockholmes #bookquiz #booktrivia",
+ "sources": "The Adventures of Sherlock Holmes and The Memoirs of Sherlock Holmes (Project Gutenberg 1661, 834)"
+}

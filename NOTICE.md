@@ -1,6 +1,6 @@
 # Credits and licenses
 
-Reel Master's own code is MIT (`LICENSE`). It stands on other people's work:
+Reel Master was created by **Giridhar Venkateswaran**. Its own code is MIT (`LICENSE`). It stands on other people's work:
 
 | Project | How it is used | License |
 |---|---|---|
@@ -11,6 +11,7 @@ Reel Master's own code is MIT (`LICENSE`). It stands on other people's work:
 | [librosa](https://github.com/librosa/librosa) | Optional check that impacts land on the beat. Not bundled. | ISC |
 | [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) | Narration voice, through Lemo-Opuscar. Not bundled. | Apache-2.0 |
 | [three.js](https://github.com/mrdoob/three.js) | 3D rendering, through Lemo-Opuscar. Not bundled. | MIT |
+| [faster-whisper](https://github.com/SYSTRAN/faster-whisper) | Caption timing and narration check. Not bundled. | MIT |
 | Abril Fatface, Playfair Display | Bundled fonts | SIL OFL 1.1, see `LICENSES/Fonts-OFL-1.1.txt` |
 
 This project is not affiliated with or endorsed by any of them.

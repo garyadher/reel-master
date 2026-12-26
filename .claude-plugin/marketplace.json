@@ -1,6 +1,15 @@
 {
   "name": "reel-master",
-  "description": "10-second vertical reels from one short script file.",
-  "owner": { "name": "garyadher" },
-  "plugins": [{ "name": "reel-master", "source": "./", "description": "Make a finished 10-second vertical reel from one short script file.", "category": "video" }]
+  "description": "Finished 15-30 second vertical videos from one sentence: narrated stories, timed quizzes and picture posts with voice, animation, captions and original music. By Giridhar Venkateswaran.",
+  "owner": {
+    "name": "Giridhar Venkateswaran"
+  },
+  "plugins": [
+    {
+      "name": "reel-master",
+      "source": "./",
+      "description": "Finished 15-30 second vertical videos from one sentence: narrated stories, timed quizzes and picture posts with voice, animation, captions and original music. By Giridhar Venkateswaran.",
+      "category": "video"
+    }
+  ]
 }

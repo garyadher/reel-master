@@ -1,8 +1,22 @@
 {
   "name": "reel-master",
-  "version": "1.0.0",
-  "description": "Turn one short script file into a finished 10-second vertical reel: paper-cut visuals, original score, narration, seamless loop and quality checks.",
-  "author": { "name": "garyadher" },
+  "version": "2.0.0",
+  "description": "Finished 15-30 second vertical videos from one sentence: narrated stories, timed quizzes and picture posts with voice, animation, captions and original music. By Giridhar Venkateswaran.",
+  "author": {
+    "name": "Giridhar Venkateswaran"
+  },
   "license": "MIT",
-  "keywords": ["reels", "shorts", "tiktok", "video", "motion-graphics", "claude-code", "skill"]
+  "keywords": [
+    "automation",
+    "carousel",
+    "claude-code",
+    "instagram",
+    "motion-graphics",
+    "quiz",
+    "reels",
+    "shorts",
+    "skill",
+    "tiktok",
+    "video"
+  ]
 }
