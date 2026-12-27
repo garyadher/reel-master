@@ -19,6 +19,7 @@ def find(p):
     p=Path(p).expanduser().resolve()
     if p.is_file():return p.parent,p
     s=p/'story.json';m=p/(json.load(open(s))['slug']+'.mp4') if s.exists() else None
+    if not s.exists():m=next((q for q in sorted(p.glob('*.mp4')) if not q.stem.endswith('add-your-music')),None)   # a folder with only the finished videos
     if not m or not m.exists():sys.exit(f'no finished video in {p}')
     return p,m
 def measure(p):
