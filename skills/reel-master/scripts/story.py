@@ -162,6 +162,7 @@ def verify(D,dur,I,c):
     with cf.ThreadPoolExecutor(5) as ex:[q.result() for q in [ex.submit(g) for g in(probe,loud,black,heard,twin)]]
     ok('pacing and captions',not c,'; '.join(c) or f"{len(I['cut'])} shots, longest {max(b-a for _,a,b in I['cut']):.1f}s")
     print('\n'.join(R));print(out)
+    if (HERE/'review.py').exists():print(f'NEXT: judge it and fix the weakest points: {HERE}/review.py measure {D}  (references/improve.md)')
 def photo(D,only):
     sync(D);J=json.load(open(D/'story.json'));out=D/(J['slug']+'.mp4');t=0;V=[]
     for q in J['slides']:V.append(dict(id=q['id'],at=round(t,3),end=round(t+q.get('hold',2.1),3),words=[],cap=q.get('cap'),capY=q.get('capY')));t+=q.get('hold',2.1)

@@ -1,5 +1,5 @@
 # Stop, stay, feel, follow
-Read before writing any script. Plan these five first and put them in `story.json`; `draft` prints CHECK if one is missing:
+Read `hooks.md` first for the kinds of opening. Then plan these five first and put them in `story.json`; `draft` prints CHECK if one is missing:
 ```json
 "strategy": {"crazy": "the ridiculous first line", "truth": "why it is literally true, and the source",
  "feeling": "the one emotion to leave them with", "loop": "what stays unanswered until the last 5 seconds", "follow": "what they lose by not following"}

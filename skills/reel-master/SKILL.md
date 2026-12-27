@@ -22,11 +22,13 @@ A constant background, one text motion and one tone of voice make every reel fee
 ## Workflow
 `S=<this skill folder>/scripts/story.py`
 
-1. **Story.** Choose the feeling, then one surprising, true thing. Write five opening lines and keep the most ridiculous true one. Check every fact and quotation against a source before writing it, and list it in `sources`.
+0. **Lessons.** `python3 <this skill folder>/scripts/review.py open`: what the last videos got wrong. This one must fix it.
+1. **Story.** Engagement comes first: an idea must make people stop, stay and send it, or it is replaced before anything is drawn. Read `references/hooks.md`. Choose the feeling, then one surprising, true thing. Write five opening lines from five hook families and keep the most ridiculous true one. Check every fact and quotation against a source before writing it, and list it in `sources`.
 2. `python3 $S new <dir>`, then rewrite both files. Read `story/example-motion` once; it is the template (`story/example` shows a painterly style).
 3. `python3 $S draft <dir>`: voice, timing, contact sheet. Fix each `CHECK:` line, look at `out/draft.jpg`, fix the art. Use `draft --keep-voice` when only pictures changed, `look <dir> 3.2 7.5` for single moments.
 4. `python3 $S build <dir> --keep-voice`: 1440x2560, 30 fps. Every line should say PASS. Read the `heard:` text, because it shows words the voice mumbles. `check <dir>` repeats the checks without rendering.
-5. Deliver the mp4 and caption. You can't hear it, so ask the user to play it once. Post or schedule only when asked, following the account's rules. Tell the user the voice is computer-generated and that labelling rules are set by each platform.
+5. **Review, every time:** `review.py measure <dir>`, score it, fix the weakest points, rebuild, `review.py log <dir>`. Read `references/improve.md`.
+6. Deliver the mp4 and caption. You can't hear it, so ask the user to play it once. Post or schedule only when asked, following the account's rules. Tell the user the voice is computer-generated and that labelling rules are set by each platform.
 
 Several reels: draft them all at once, then build three at a time with `WORKERS=3`.
 
