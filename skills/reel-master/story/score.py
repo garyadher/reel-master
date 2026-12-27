@@ -103,6 +103,13 @@ m,e,r,v=mus[:N],fx[:N],tr[:N],vo[:N];duck=1-.5*np.clip(lp(np.abs(v).max(1),6)/.1
 r=r*(1-.45*np.clip(lp(np.abs(v).max(1),9)/.12,0,1))[:,None]   # a transition sound steps back when a word starts
 def out(name,y):
     y=y.copy();z=int(.08*SR);y[-z:]*=np.linspace(1,0,z)[:,None];sf.write(f'{D}/out/{name}.wav',np.clip(y/max(1,np.abs(y).max()/.92),-1,1),SR)
+soft=lambda y:np.where(np.abs(y)>.7,np.sign(y)*(.7+.22*np.tanh((np.abs(y)-.7)/.22)),y)   # rounds off the peaks, so a loud sound never pushes the voice down
+def strong():
+    """transitions for the version without music: each one as loud as the voice where a phone speaker can play it, so it is still heard under a track added later. "sound_level" in story.json: 1 = as loud as the voice"""
+    h=int(.08*SR);pk=lambda y:max(1e-6,max(np.sqrt((y[i:i+h]**2).mean()) for i in range(0,max(1,len(y)-h),h//2)));q=hp(v.max(1)*1.25,250);w=[np.sqrt((q[i:i+h]**2).mean()) for i in range(0,len(q)-h,h)];goal=np.percentile([z for z in w if z>.01] or [.1],85)*float(J.get('sound_level',1.15));b=bus()
+    for name,a in P:
+        x=Z.make(name);x=soft(x*min(goal/pk(hp(x,250)),2.6/max(1e-6,np.abs(x).max())));put(b,x,a+.1-Z.S[name][2]*len(x)/SR,1.,.25*(-1)**len(name))
+    return b[:N]*(1-.12*np.clip(lp(np.abs(v).max(1),9)/.12,0,1))[:,None]
 # two versions: mix = everything; mix_plain = the voice and the transition sounds only (a quiz keeps its timer), so another track can go underneath
-os.makedirs(D+'/out',exist_ok=True);out('mix',m*duck[:,None]*.36+e*.6+r*.75+v*1.25);out('mix_plain',r*.75+v*1.25+(e*.6 if quiz else 0))
+os.makedirs(D+'/out',exist_ok=True);out('mix',m*duck[:,None]*.36+e*.6+r*.75+v*1.25);out('mix_plain',soft(strong()+v*1.25+(e*.6 if quiz else 0)))
 json.dump([[n,round(float(a),2)] for n,a in P],open(D+'/out/sounds.json','w'));print('TRANSITION SOUNDS',len(P),'on',len(cuts),'cuts:',', '.join(f'{n} {a:.1f}s' for n,a in P))
