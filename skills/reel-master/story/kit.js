@@ -113,15 +113,19 @@ function frame(t){const i=Math.max(0,cut.findLastIndex(c=>t>=c.a)),c=cut[i],o=cu
   else if(c.tr=='fade'){old();S(()=>{x.globalAlpha=k;now()})}
   else if(FX2[c.tr]){const a=layer('old',W,H,old),b=layer('new',W,H,now);FX2[c.tr](a,b,k,e,i)}
   else{old();clipd(()=>{if(c.tr=='iris')x.arc(540,860,1300*io(k),0,TAU);else if(c.tr=='slash'){const s=mix(-500,W+500,e);x.moveTo(-600,-10);x.lineTo(s+400,-10);x.lineTo(s-400,H+10);x.lineTo(-600,H+10)}else for(let j=0;j<8;j++)x.rect(0,j*240,W,240*e+1)},now)}}
+// ---- real film: film('name',secondsSinceItStarts,{x,y,w,h centre and size, r corner, zoom, look:[0..1,0..1] what to keep in view, speed, tone:'sepia'|'bw'|'cold'}). Clips come from scripts/film.py
+const FILM={},filmOver={};
+const film=(n,u,o={})=>{const I=FILM[n];if(!I)throw Error(`no film clip "${n}": make it with film.py cut`);const{x:X=540,y:Y=960,w=W,h=H,r=0,zoom=1,look=[.5,.5],speed=1,tone}=o,q=Math.max(0,u)*speed*30,m=I[Math.min(I.length-1,Math.floor(q+1e-6))];if(q>I.length+1)filmOver[n]=Math.max(filmOver[n]||0,(q-I.length)/30);
+  const s=Math.max(w/m.width,h/m.height)*zoom,cw=w/s,ch=h/s;S(()=>{x.beginPath();x.roundRect(X-w/2,Y-h/2,w,h,r);x.clip();if(tone)x.filter={sepia:'sepia(.75) contrast(1.1)',bw:'grayscale(1) contrast(1.15)',cold:'grayscale(.6) sepia(.25) hue-rotate(170deg) contrast(1.1)'}[tone];x.imageSmoothingQuality='high';x.drawImage(m,(m.width-cw)*look[0],(m.height-ch)*look[1],cw,ch,X-w/2,Y-h/2,w,h)})};
 async function boot(){
   await Promise.all(['40px Abril','italic 600 40px PF','800 40px PF'].map(f=>document.fonts.load(f)));
-  const st=await(await fetch('story.json')).json();V=await(await fetch('vo/words.json')).json();for(const v of V){A[v.id]=v.at;Z[v.id]=v.end}
+  const st=await(await fetch('story.json')).json();V=await(await fetch('vo/words.json')).json();await Promise.all(Object.entries(st.film||{}).map(async([n,f])=>{FILM[n]=await Promise.all([...Array(f.frames)].map((_,i)=>new Promise((ok,no)=>{const m=new Image();m.onload=()=>ok(m);m.onerror=()=>no(Error(`film/${n} is missing pictures`));m.src=`film/${n}/${String(i+1).padStart(4,'0')}.jpg`})))}));for(const v of V){A[v.id]=v.at;Z[v.id]=v.end}
   Object.assign(STYLE,st.style||{});window.DUR=Math.round((V.at(-1).end+(st.tail??1.4))*30)/30;
   cut=CUT().map(([f,id,tr='cut',o])=>({f,tr,name:f.name,a:typeof o=='string'?word(id,o)-.08:(A[id]??0)-.1+(o||0)}));cut[0].a=0;cut.forEach((c,i)=>c.b=cut[i+1]?.a??DUR);
   const nz=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');caps=[];let n=0;
   for(const v of V){if(!v.cap)continue;const ch=v.cap.split('|'),tot=nz(ch.join('')).length;let from=0,q=0;const s=ch.map((c,i)=>{const share=v.at+(v.end-v.at)*q/tot;q+=nz(c).length;if(!i){from=1;return v===V[0]?0:v.at-.04}const first=nz(c.replace(/\*/g,'').trim().split(/\s+/)[0]),j=v.words.findIndex((w,j)=>j>=from&&nz(w[0]).startsWith(first.slice(0,4)));if(j>=0&&Math.abs(v.words[j][1]-share)<1){from=j+1;return v.words[j][1]-.04}return share});
     ch.forEach((c,i)=>caps.push({c,st:{...v.capStyle,...(v.capLook||[])[i]},i:n++,y:(v.capLook||[])[i]?.y??v.capY,a:s[i],b:i<ch.length-1?s[i+1]:Math.min(v.end+.16,(V[V.indexOf(v)+1]?.at??99)-.1)}))}
-  window.INFO=()=>({dur:DUR,tr:cut.map(c=>[c.tr,c.a]),cut:cut.map(c=>[c.name,c.a,c.b]),caps:caps.map(c=>[c.c,c.a,c.b])});
+  window.INFO=()=>{if(Object.keys(FILM).length)for(const c of cut)window.render(c.b-.05);return{over:filmOver,dur:DUR,tr:cut.map(c=>[c.tr,c.a]),cut:cut.map(c=>[c.name,c.a,c.b]),caps:caps.map(c=>[c.c,c.a,c.b])}};
   window.render=t=>{t=cl(t,0,DUR-1e-4);x=cv.getContext('2d');x.setTransform(K,0,0,K,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.letterSpacing='0px';x.fillStyle='#000';x.fillRect(0,0,W,H);frame(t);
     if(STYLE.mottle)S(()=>{x.globalCompositeOperation='soft-light';x.globalAlpha=STYLE.mottle;x.drawImage(mottle,0,0,W,H)});
     caption(t);

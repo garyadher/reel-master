@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.7.0 (2026-12-27)
+- Real film in a reel: `scripts/film.py` searches Archive.org and Wikimedia Commons for freely licensed film, shows its scenes and cuts only the seconds you need. Draw it with `film('name',t-a)`. `draft` warns when a clip is too short or a credit is missing. See `references/film.md`.
+- Study a reel you admire: `scripts/study.py` measures its cuts, pace, opening and words from a saved file, and puts your reel beside it. See `references/study.md`.
+- `review.py measure` warns when two pictures look the same, or when one was already used in an earlier video. It decodes the video once instead of three times, so it is faster than before.
+
 ## 2.5.0 (2026-12-26)
 - 100 different transition sounds, made by code. Each video uses 5 to 10 of them, never the same one twice, with at most one whoosh in 25 seconds, and leaves most cuts silent. See `references/sounds.md`.
 - `build` saves two versions: everything, and `-add-your-music.mp4` with only the voice and transition sounds.

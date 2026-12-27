@@ -6,6 +6,7 @@ log <project>              save <project>/review.json to the private scorecard (
 stats <slug> k=v ...       add real results: views reach avg_watch skip shares saves likes comments follows, drop="0:05 logo"
 trial <slug> 1 views=210 skip=62 watch=9 shares=3   results of one opening; with two or more it names the winner
 board                      every video: own score beside real results
+remember <project|mp4> ... note the pictures of earlier videos, so measure can warn when one comes back (log does it by itself)
 The scorecard holds private statistics. It lives in $REEL_SCORECARD, or ~/reel-scorecard, never in a shared repository.
 See references/improve.md for the scores and what they mean."""
 import json,os,re,subprocess as sp,sys,datetime
@@ -23,10 +24,43 @@ def find(p):
     if not s.exists():m=next((q for q in sorted(p.glob('*.mp4')) if not q.stem.endswith('add-your-music')),None)   # a folder with only the finished videos
     if not m or not m.exists():sys.exit(f'no finished video in {p}')
     return p,m
+BASE=lambda s:re.sub(r'(-add-your-music|-opening-\d+|-v\d+|-test)+$','',s)
+def is_quiz(D,m):
+    """a quiz repeats its layout on purpose, so its pictures are not compared"""
+    s=D/'story.json';J=json.load(open(s)) if s.exists() else {}
+    return m.stem.startswith(J.get('slug','?')) and any(l.get('answer') for l in J.get('lines',[]))
+def pictures(D,m):
+    import study
+    if is_quiz(D,m):return None
+    f=study.frames(m);return study.prints(f,study.changes(f))
+def seen_before(m,f):
+    import study
+    P=study.prints(f,study.changes(f));A=study.alike_all(P,P)
+    o=[f'the pictures at {a[0]} s and {P[j][0]} s look the same' for i,a in enumerate(P) for j in range(i+1,len(P)) if A[i,j]>=.9];f=HOME/'pictures.json'
+    for n,Q in (json.load(open(f)) if f.exists() else {}).items():
+        if BASE(n)==BASE(m.stem):continue
+        A=study.alike_all(P,Q)
+        o+=[f'the picture at {a[0]} s was already used in {n} ({Q[A[i].argmax()][0]} s)' for i,a in enumerate(P) if A[i].max()>=.9]
+    return o
+def remember(*V):
+    f=HOME/'pictures.json';B=json.load(open(f)) if f.exists() else {}
+    import concurrent.futures as cf
+    with cf.ThreadPoolExecutor(4) as ex:R=list(ex.map(lambda q:(q[1],pictures(*q)),map(find,V)))
+    for m,P in R:
+        if P:B[BASE(m.stem)]=P;print(f'{BASE(m.stem)}: {len(P)} pictures noted')
+        else:print(f'{m.stem}: a quiz, left out')
+    HOME.mkdir(parents=True,exist_ok=True);t=f.with_suffix('.tmp');json.dump(B,open(t,'w'));t.replace(f)
 def measure(p):
     import numpy as np
     D,m=find(p);W,H,F=90,160,10
-    raw=sp.run(['ffmpeg','-v','error','-i',str(m),'-vf',f'fps={F},scale={W}:{H},format=gray','-f','rawvideo','-'],capture_output=True).stdout
+    import study,tempfile
+    q=is_quiz(D,m);(D/'out').mkdir(exist_ok=True);fl=D/'out/flow.jpg'
+    sec=float(sp.run(['ffprobe','-v','error','-select_streams','v','-show_entries','stream=duration','-of','csv=p=0',str(m)],capture_output=True,text=True).stdout.strip().split('\n')[0].strip(',') or 0)
+    with tempfile.TemporaryDirectory() as td:   # the video is decoded once, and everything below is fed from that one pass
+        g,c=Path(td)/'g',Path(td)/'c';n=max(1,int(round(sec,1)*2));k=2 if q else 3
+        fc=f'[0:v]split={k}[a][b]'+('' if q else '[d]')+f';[a]fps={F},scale={W}:{H},format=gray[x];[b]fps=2,scale=150:-1,tile=12x{-(-n//12)}[y]'+('' if q else f';[d]fps={study.F},scale={study.W}:{study.H}:flags=area,format=rgb24[z]')
+        sp.run(['ffmpeg','-v','error','-y','-i',str(m),'-filter_complex',fc,'-map','[x]','-f','rawvideo',str(g),'-map','[y]','-frames:v','1','-q:v','3',str(fl)]+([] if q else ['-map','[z]','-f','rawvideo',str(c)]),check=True)
+        raw=g.read_bytes();tiny=None if q else c.read_bytes()
     f=np.frombuffer(raw,np.uint8)
     f=f[:len(f)//(W*H)*(W*H)].reshape(-1,H,W).astype(float)
     if len(f)<F*2:sys.exit('could not read the video')
@@ -44,13 +78,12 @@ def measure(p):
         o['second_new_thing_at']=k and round(k,1);o['words_a_second']=[round(min(talk),1),round(max(talk),1)]
     if c.exists():
         C=[a for _,a in json.load(open(c))];o['pictures']=len(C);o['pictures_in_first_6s']=sum(a<6 for a in C)
-    (D/'out').mkdir(exist_ok=True);n=int(o['seconds']*2);fl=D/'out/flow.jpg'
-    sp.run(['ffmpeg','-v','error','-y','-i',str(m),'-vf',f'fps=2,scale=150:-1,tile=12x{-(-n//12)}','-frames:v','1','-q:v','3',str(fl)],check=True)
     hint=[]
     if o['movement_first_2s']<2:hint.append('the first 2 seconds barely move')
     if o.get('opening_line_seconds',0)>3.3:hint.append(f"opening line ends at {o['opening_line_seconds']}s, aim for 3")
     if (o.get('second_new_thing_at') or 0)>5:hint.append(f"nothing new until {o['second_new_thing_at']}s: move the next surprise up")
     if still:hint.append(f'still spots: {still}')
+    hint+=[] if q else seen_before(m,study.shape(tiny))
     o['look_at']=hint;print(json.dumps(o,indent=1));print(fl);return o
 def log(p):
     D,m=find(p);r=D/'review.json'
@@ -77,7 +110,7 @@ def log(p):
         if q['when']=='next':n+=1;B['lessons'].append({'id':f'L{n}','from':slug,'weak':q['weak'],'fix':q['fix'],'open':True})
     t=round(sum(R['scores'][k][0] for k in PARTS)/len(PARTS),1)
     old=B['videos'].get(slug,{});B['videos'][slug]={**old,'at':old.get('at') or datetime.datetime.now().isoformat(timespec='seconds'),'score':t,'hook':R['hook'],'scores':R['scores'],'improve':im,'compared':R.get('compared',''),'measured':R.get('measured',{})}
-    save(B);print(f'SAVED {slug}: {t}/10');show(B)
+    save(B);remember(p);print(f'SAVED {slug}: {t}/10');show(B)
 def show(B=None):
     B=B or load();o=[l for l in B['lessons'] if l['open']]
     print('Lessons for the next video:' if o else 'No open lessons.');[print(f"{l['id']} ({l['from']}): {l['weak']} -> {l['fix']}") for l in o]
@@ -109,5 +142,5 @@ def board():
         print(f"{k[:44]:44} score {v.get('score','-')!s:>4}  views {int(w):>9,}  shares {p('shares'):>6}  likes {p('likes'):>6}  watch {s.get('avg_watch','-')}  skip {s.get('skip','-')}  {s.get('drop','')}")
 if __name__=='__main__':
     a=sys.argv[1:]
-    if not a or a[0] not in('open','measure','log','stats','trial','board') or (a[0] in('measure','log','stats') and len(a)<2) or (a[0]=='trial' and (len(a)<4 or not a[2].isdigit())):sys.exit(__doc__)
-    {'open':show,'board':board,'measure':lambda:measure(a[1]),'log':lambda:log(a[1]),'stats':lambda:stats(a[1],a[2:]),'trial':lambda:trial(a[1],a[2],a[3:])}[a[0]]()
+    if not a or a[0] not in('open','measure','log','stats','trial','board','remember') or (a[0] in('measure','log','stats','remember') and len(a)<2) or (a[0]=='trial' and (len(a)<4 or not a[2].isdigit())):sys.exit(__doc__)
+    {'open':show,'board':board,'remember':lambda:remember(*a[1:]),'measure':lambda:measure(a[1]),'log':lambda:log(a[1]),'stats':lambda:stats(a[1],a[2:]),'trial':lambda:trial(a[1],a[2],a[3:])}[a[0]]()

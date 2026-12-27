@@ -13,6 +13,7 @@ Reel Master was created by **Giridhar Venkateswaran**. Its own code is MIT (`LIC
 | [three.js](https://github.com/mrdoob/three.js) r170 | Real 3D objects. Bundled as `story/three.module.min.js`. | MIT, see `LICENSES/three.js-MIT.txt` |
 | [faster-whisper](https://github.com/SYSTRAN/faster-whisper) | Caption timing and narration check. Not bundled. | MIT |
 | [Praat](https://www.praat.org) through [Parselmouth](https://github.com/YannickJadoul/Parselmouth) | Optional: emotion in the voice. Installed separately. Not bundled. | GPL-3.0 |
+| [OpenMontage](https://github.com/OpenMontageInc/OpenMontage) | Two ideas only: studying a reference video, and using archive film. No code or text copied. | AGPL-3.0 |
 | Abril Fatface, Playfair Display | Bundled fonts | SIL OFL 1.1, see `LICENSES/Fonts-OFL-1.1.txt` |
 
 This project is not affiliated with or endorsed by any of them.

@@ -2,7 +2,7 @@
 `R=<this skill folder>/scripts/review.py`. Run with the same Python as the voice tools (it needs numpy).
 
 1. **Before the script:** `python3 $R open` shows unanswered lessons and the hook families used last. The new video must answer each lesson.
-2. **After `build`:** `python3 $R measure <dir>`, then look at `out/flow.jpg` (2 pictures a second) as a stranger scrolling past.
+2. **After `build`:** `python3 $R measure <dir>` (it also warns when a picture repeats, or was used in an earlier video), then look at `out/flow.jpg` (2 pictures a second) as a stranger scrolling past.
 3. **Write `<dir>/review.json`:**
 ```json
 {"hook": "family name from hooks.md",
@@ -20,7 +20,7 @@
 
 ## The scores (1 to 10, 5 is an ordinary reel in your feed)
 stop: would a stranger stop. hold: a reason to stay at every 5 seconds. payoff: the end earns the start. share: who would send it, and why. clear: understood on mute and by ear. picture: art, movement, nothing cut off. sound: voice, music, effects. audience: made for the people who actually follow you. mirror: the lines sound like the viewer's own thoughts, not a presenter (hooks.md).
-- Score against strong reels on the same subject, not your last one. Above 8 needs proof.
+- Score against strong reels on the same subject, not your last one: study two or three first (study.md). Above 8 needs proof.
 - You can't hear the voice: base `sound` on the checks and say so.
 - **Your score is a guess until real numbers arrive.** When they disagree, the numbers are right: write down which part you misjudged.
 

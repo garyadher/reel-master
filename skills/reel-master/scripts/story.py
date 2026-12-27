@@ -143,7 +143,11 @@ def checks(D):
         if len({n for n,_,_ in I['cut']})<6:c.append('fewer than 6 different pictures')
         for s,a,b in I['caps']:
             if b-a<.28:c.append(f'caption "{s}" shows only {b-a:.2f}s: merge it with its neighbour')
+        for n,s in (I.get('over') or {}).items():c.append(f'film "{n}" ends {s:.1f}s before its picture does: cut a longer piece or slow it down (speed)')
     else:c.append('could not read the cut list (page error?)')
+    for n,f in (J.get('film') or {}).items():
+        w=f.get('by') or f.get('title','')
+        if f.get('licence','').startswith('CC BY') and w[:18].lower() not in J.get('caption','').lower():c.append(f'caption must credit the film "{n}": {w} ({f["licence"]})')
     return dur,I,c
 def draft(D,keep):
     sync(D)
