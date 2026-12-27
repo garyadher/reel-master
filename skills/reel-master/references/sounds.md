@@ -8,6 +8,6 @@
 - `"sounds": 6` in `story.json` sets the number, `"sounds": 0` turns them off.
 - `fx` on a line is for things that happen on screen (a card, a goal, a coin), on 2 or 3 lines. Any of the 100 names also works in `fx`. Extra ones are dropped.
 
-**Two versions, always.** `build` saves `<slug>.mp4` (voice, music, sounds) and `<slug>-add-your-music.mp4` (voice and transition sounds only). Send the user both. The second is for adding a track in the Instagram app.
+**Two versions by default** (one if `versions` says `plain` or `music`, see SKILL.md). `build` saves `<slug>.mp4` (voice, music, sounds) and `<slug>-add-your-music.mp4` (voice and transition sounds only). Send the user both. The second is for adding a track in the Instagram app.
 
 **Never repeat a picture.** Each drawn picture or photo appears once in a video. Don't cut from a picture to a close-up of the same picture: viewers see a flash of the same image. Keep a list of photos used in earlier videos and don't use them again.

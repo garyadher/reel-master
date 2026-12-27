@@ -127,6 +127,11 @@ def draft(D,keep):
         print(' '.join(f'{n}:{a:.1f}-{b:.1f}' for n,a,b in I['cut']))
     print(f'{dur:.1f}s ->',sheet(D,ts,'draft'))
 PLAIN='-add-your-music.mp4'
+def versions(J):
+    """both = full mix plus a second file without music; plain = only the one without music (voice and loud transition sounds); music = only the full mix. Set "versions" in story.json, or once for every video in ~/.config/reel-master.json"""
+    f=Path.home()/'.config/reel-master.json';v=J.get('versions') or (json.load(open(f)).get('versions') if f.exists() else None) or 'both'
+    if v not in('both','plain','music'):sys.exit(f'versions must be both, plain or music, not {v}')
+    return v
 def build(D,keep):
     sync(D);J=json.load(open(D/'story.json'));out=D/(J['slug']+'.mp4')
     if not keep or not (D/'vo/words.json').exists():record(D)
@@ -134,11 +139,12 @@ def build(D,keep):
     if not 15<=dur<=J.get('max',30)+.05:sys.exit(f"STOP: {dur:.1f}s. This video must be 15 to {J.get('max',30)} seconds. Change the words and draft again.")
     with cf.ThreadPoolExecutor(2) as ex:
         a=ex.submit(run,PY,KIT/'score.py',D);b=ex.submit(run,'node','core/render/video.mjs',D,'--size','1440x2560','--fps','30','--workers',os.environ.get('WORKERS','5'),'--out',D/'out/video.mp4');a.result();b.result()
-    run('sh','core/render/mux.sh',D/'out/video.mp4',D/'out/mix.wav',D/'out/master.mp4','30','0')
+    run('sh','core/render/mux.sh',D/'out/video.mp4',D/'out'/('mix_plain.wav' if versions(J)=='plain' else 'mix.wav'),D/'out/master.mp4','30','0')
     run('ffmpeg','-v','error','-y','-i',D/'out/master.mp4','-c:v','libx264','-preset','fast','-crf','20','-maxrate','15M' if dur>31 else '20M','-bufsize','30M' if dur>31 else '40M','-vf','scale=out_range=tv:out_color_matrix=bt709,format=yuv420p','-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','copy','-movflags','+faststart',out)
     # the second version: same picture, voice and transition sounds only, ready for a track in the Instagram app
-    run('sh','core/render/mux.sh',out,D/'out/mix_plain.wav',D/'out/plain.mp4','30','0');run('ffmpeg','-v','error','-y','-i',out,'-i',D/'out/plain.mp4','-map','0:v','-map','1:a','-c','copy','-movflags','+faststart',D/(J['slug']+PLAIN))
-    for f in('video.mp4','master.mp4','plain.mp4'):(D/'out'/f).unlink()
+    if versions(J)=='both':run('sh','core/render/mux.sh',out,D/'out/mix_plain.wav',D/'out/plain.mp4','30','0');run('ffmpeg','-v','error','-y','-i',out,'-i',D/'out/plain.mp4','-map','0:v','-map','1:a','-c','copy','-movflags','+faststart',D/(J['slug']+PLAIN))
+    else:(D/(J['slug']+PLAIN)).unlink(missing_ok=True)   # no old second version next to a new video
+    for f in('video.mp4','master.mp4','plain.mp4'):(D/'out'/f).unlink(missing_ok=True)
     verify(D,dur,I,c)
 def verify(D,dur,I,c):
     J=json.load(open(D/'story.json'));out=D/(J['slug']+'.mp4');R=[];ok=lambda n,v,d:R.append(f"{'PASS' if v else 'FAIL'} {n}: {d}")
@@ -156,7 +162,7 @@ def verify(D,dur,I,c):
             bad=sorted(w for w in U(J['lines'][0]['say'])-U(h) if len(w)>2 or w.isdigit());ok('opening line clear',not bad,f'misheard {bad}: reword or slow it down' if bad else 'every word')
     def twin():
         p=D/(J['slug']+PLAIN)
-        if not (D/'out/mix_plain.wav').exists():return   # made before there were two versions
+        if versions(J)!='both' or not (D/'out/mix_plain.wav').exists():return   # made before there were two versions
         if not p.exists():return ok('version for your own music',False,'missing')
         q=run('ffmpeg','-hide_banner','-i',p,'-af','ebur128=peak=true','-vn','-f','null','-');i=float(re.findall(r'I:\s+(-[\d.]+)',q)[-1]);d=[float(run('ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f).strip().split()[-1]) for f in(out,p)];ok('version for your own music',abs(i+14)<1.6 and abs(d[0]-d[1])<.1,f'voice and transition sounds only, {i} LUFS')
     with cf.ThreadPoolExecutor(5) as ex:[q.result() for q in [ex.submit(g) for g in(probe,loud,black,heard,twin)]]

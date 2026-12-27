@@ -36,7 +36,7 @@ Several reels: draft them all at once, then build three at a time with `WORKERS=
 
 **Never show the same picture twice** in a video, not even as a close-up of itself, and don't reuse a photo from an earlier video.
 
-**Always deliver both files** that `build` saves: the full mix, and `-add-your-music.mp4` with only the voice and transition sounds.
+**Deliver what `build` saves.** By default two files: the full mix, and `-add-your-music.mp4` with only the voice and transition sounds. `"versions"` in story.json, or `{"versions": "plain"}` once in `~/.config/reel-master.json`, sets it: `plain` = one file without music, `music` = one with, `both`. Follow that setting and don't offer the others.
 
 ## Story shape (45-65 words, 15-30 s)
 | Seconds | Beat |
