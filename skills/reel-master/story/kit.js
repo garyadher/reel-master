@@ -120,7 +120,7 @@ async function boot(){
   cut=CUT().map(([f,id,tr='cut',o])=>({f,tr,name:f.name,a:typeof o=='string'?word(id,o)-.08:(A[id]??0)-.1+(o||0)}));cut[0].a=0;cut.forEach((c,i)=>c.b=cut[i+1]?.a??DUR);
   const nz=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');caps=[];let n=0;
   for(const v of V){if(!v.cap)continue;const ch=v.cap.split('|'),tot=nz(ch.join('')).length;let from=0,q=0;const s=ch.map((c,i)=>{const share=v.at+(v.end-v.at)*q/tot;q+=nz(c).length;if(!i){from=1;return v===V[0]?0:v.at-.04}const first=nz(c.replace(/\*/g,'').trim().split(/\s+/)[0]),j=v.words.findIndex((w,j)=>j>=from&&nz(w[0]).startsWith(first.slice(0,4)));if(j>=0&&Math.abs(v.words[j][1]-share)<1){from=j+1;return v.words[j][1]-.04}return share});
-    ch.forEach((c,i)=>caps.push({c,st:v.capStyle,i:n++,y:v.capY,a:s[i],b:i<ch.length-1?s[i+1]:Math.min(v.end+.16,(V[V.indexOf(v)+1]?.at??99)-.1)}))}
+    ch.forEach((c,i)=>caps.push({c,st:{...v.capStyle,...(v.capLook||[])[i]},i:n++,y:(v.capLook||[])[i]?.y??v.capY,a:s[i],b:i<ch.length-1?s[i+1]:Math.min(v.end+.16,(V[V.indexOf(v)+1]?.at??99)-.1)}))}
   window.INFO=()=>({dur:DUR,tr:cut.map(c=>[c.tr,c.a]),cut:cut.map(c=>[c.name,c.a,c.b]),caps:caps.map(c=>[c.c,c.a,c.b])});
   window.render=t=>{t=cl(t,0,DUR-1e-4);x=cv.getContext('2d');x.setTransform(K,0,0,K,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.letterSpacing='0px';x.fillStyle='#000';x.fillRect(0,0,W,H);frame(t);
     if(STYLE.mottle)S(()=>{x.globalCompositeOperation='soft-light';x.globalAlpha=STYLE.mottle;x.drawImage(mottle,0,0,W,H)});

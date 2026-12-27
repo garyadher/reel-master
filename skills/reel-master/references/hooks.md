@@ -8,6 +8,18 @@ The job of a reel is attention: people stop, stay, and send it to someone. If an
 4. **Argue:** can a reasonable person disagree? What would they type?
 Two weak answers mean a new idea, not better pictures.
 
+## The mirror: the viewer should feel they are talking to themselves
+A reel doesn't deliver information. It says what the viewer is already thinking, a beat before they think it, so the argument feels like their own.
+1. **Write their thoughts first.** Beside each line, write what goes through their head on hearing it: "No chance." "Hang on." "Fair, actually." "So why did nobody say that?" The next line is that thought, or the answer to it.
+2. **Walk the inner argument:** instant reaction, doubt, excuse, evidence, uncomfortable agreement, new view.
+   "Him? Over *him*? / No. / Well... count the goals. / Fine, goals. But assists? / Oh."
+3. **Use thinking language:** short, unfinished, "wait", "but then", "I suppose". Mostly no "did you know" and no "let me explain". "You" only when it names something they really do.
+4. **Let the picture hold the evidence and the voice hold the thought.** If both say the same thing, cut one.
+5. **Leave the last step to them.** Put the final two pieces side by side and stop. A conclusion people reach themselves feels like theirs, and they pass it on.
+6. **Name the private feeling nobody says aloud:** the guilty pleasure, the grudge, the thing they defended for years.
+Test: read it without the pictures. Does it sound like a presenter, or like someone's own head? Rewrite every presenter line.
+Mirror real thoughts with true facts. Don't press on fear, shame or grief, and don't tell people what is wrong with them.
+
 ## Families
 | Family | Shape | Why it works |
 |---|---|---|
@@ -60,6 +72,7 @@ Never call a book bad to win attention, never insult readers for their taste, ne
 - Frame 1 already shows the subject, the words and some proof (a score, a table, two faces). Something moves at once.
 - **No title card, logo, greeting or series name as a separate picture.** Put the series name in a small badge over the story.
 - The second surprise comes by second 5. Order facts by surprise, not by date.
+- **Subtitles move.** Change place, font and size with the moment instead of one box in one spot: a small box for plain words, big italic for feeling, heavy capitals for the hit. Two or three looks a video, never a new one for every word. Each must be readable in a glance, clear of faces, other text and the app's buttons, and up for at least 0.3 s. In `story.json`: `"capLook":[{"y":1440,"cap":"serif","px":124},{"y":330,"cap":"block"}]`, one entry per chunk of `cap`. Seen in strong reels, not proven to raise retention.
 - Give them something to track: a route, a countdown, a running score, a list of three. People stay to see it filled in.
 - Each beat answers one question and opens the next with "but" or "so".
 - Keep the best proof for the last 5 seconds and let the end lead back to the first line.

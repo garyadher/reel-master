@@ -11,7 +11,7 @@ import json,os,re,subprocess as sp,sys,datetime
 from pathlib import Path
 _own=Path.home()/'Claude/Code/reel-scorecard'
 HOME=Path(os.environ.get('REEL_SCORECARD') or (_own if _own.exists() else Path.home()/'reel-scorecard')).expanduser();LOG=HOME/'log.json'
-PARTS=('stop','hold','payoff','share','clear','picture','sound','audience')
+PARTS=('stop','hold','payoff','share','clear','picture','sound','audience','mirror')
 def load():return json.load(open(LOG)) if LOG.exists() else {'videos':{},'lessons':[]}
 def save(B):
     HOME.mkdir(parents=True,exist_ok=True);t=LOG.with_suffix('.tmp');json.dump(B,open(t,'w'),indent=1,ensure_ascii=False);t.replace(LOG)

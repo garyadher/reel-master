@@ -7,7 +7,7 @@
 ```json
 {"hook": "family name from hooks.md",
  "scores": {"stop": [7, "what you saw, and at which second"], "hold": [6, "..."], "payoff": [8, "..."], "share": [6, "..."],
-            "clear": [8, "..."], "picture": [8, "..."], "sound": [7, "..."], "audience": [7, "..."]},
+            "clear": [8, "..."], "picture": [8, "..."], "sound": [7, "..."], "audience": [7, "..."], "mirror": [6, "..."]},
  "improve": [{"weak": "the logo at 2 s adds nothing", "fix": "cut it, use a badge", "when": "now"},
              {"weak": "opening line is 4 s", "fix": "7 words next time", "when": "next"},
              {"weak": "...", "fix": "...", "when": "next"}],
@@ -19,7 +19,7 @@
 6. **When results exist** (3 to 7 days later): `python3 $R stats <slug> views=1000 shares=20 likes=50 avg_watch=6 skip=45 "drop=0:05 logo"`, then `board`.
 
 ## The scores (1 to 10, 5 is an ordinary reel in your feed)
-stop: would a stranger stop. hold: a reason to stay at every 5 seconds. payoff: the end earns the start. share: who would send it, and why. clear: understood on mute and by ear. picture: art, movement, nothing cut off. sound: voice, music, effects. audience: made for the people who actually follow you.
+stop: would a stranger stop. hold: a reason to stay at every 5 seconds. payoff: the end earns the start. share: who would send it, and why. clear: understood on mute and by ear. picture: art, movement, nothing cut off. sound: voice, music, effects. audience: made for the people who actually follow you. mirror: the lines sound like the viewer's own thoughts, not a presenter (hooks.md).
 - Score against strong reels on the same subject, not your last one. Above 8 needs proof.
 - You can't hear the voice: base `sound` on the checks and say so.
 - **Your score is a guess until real numbers arrive.** When they disagree, the numbers are right: write down which part you misjudged.
