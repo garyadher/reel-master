@@ -15,6 +15,8 @@ A constant background, one text motion and one tone of voice make every reel fee
 
 **Motion rule: something new happens about once a second, inside pictures as well as between them.** A drawn picture with only a slow zoom counts as still. Read `references/motion.md` before writing scenes: it has the `mo.*` tools and the transitions.
 
+**Script first:** share the full script and wait for the user's yes before making any voice or video (not on unattended scheduled runs).
+
 **Attention rule: open with something ridiculous but true, keep one question open to the end, finish with a reason to follow.** Read `references/attention.md` before writing any script and fill in `strategy`.
 
 **Rich picture rule: every frame needs light, depth and a surface.** Set `style.finish` and give the hook or the payoff one real 3D object. Read `references/rich-look.md`.
