@@ -3,7 +3,7 @@ const W=1080,H=1920,TAU=Math.PI*2,cv=document.getElementById('c'),K=innerWidth/W
 // ---- maths and easing: sg(t,a,b)=progress 0..1 between two times
 const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),sg=(t,a,b)=>cl((t-a)/(b-a)),mix=(a,b,k)=>a+(b-a)*k,io=k=>k*k*(3-2*k),eo=k=>1-(1-k)**3,ei=k=>k**3,back=(k,s=1.7)=>k<=0?0:1+(s+1)*(k-1)**3+s*(k-1)**2;
 const rn=s=>{const v=Math.sin(s*127.1+3.7)*43758.5453;return v-Math.floor(v)},wob=(t,s=0)=>Math.sin(t*2.1+s)*.5+Math.sin(t*3.7+s*2)*.3+Math.sin(t*7.9+s*3)*.2;
-const word=(id,w)=>{const v=V.find(v=>v.id==id),q=v?.words.find(q=>q[0].toLowerCase().includes(w));return q?q[1]:A[id]+.4};   // when a word is spoken
+const word=(id,w)=>{const v=V.find(v=>v.id==id),n=s=>s.toLowerCase().replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu,''),q=v?.words.find(q=>n(q[0])==w)||v?.words.find(q=>q[0].toLowerCase().includes(w));return q?q[1]:A[id]+.4};   // when a word is spoken
 // ---- drawing: S=save/restore, P=path [[x,y] line | [cx,cy,x,y] curve | 6 numbers bezier], R=rounded rect, O=ellipse, L=stroked line/curve, G=glow, T=text
 const S=f=>{x.save();f();x.restore()};
 const trace=(pts,close=true)=>{x.beginPath();pts.forEach((p,i)=>p.length==2?(i?x.lineTo(...p):x.moveTo(...p)):p.length==4?x.quadraticCurveTo(...p):x.bezierCurveTo(...p));if(close)x.closePath()};

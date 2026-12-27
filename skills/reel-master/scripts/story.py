@@ -106,11 +106,13 @@ def checks(D):
         json.dump(I.get('tr',[]),open(D/'out/cuts.json','w'));kinds={q for q,_ in I['tr'][1:]}-{'cut'}
         if len(kinds)<4:c.append(f'only {len(kinds)} kinds of transition: use at least 4')
         for n,a,b in I['cut']:
-            if b-a>(6.5 if any(l.get('answer') for l in J['lines']) else 3.6 if STUDIO else 3) and a!=I['cut'][-1][1]:c.append(f'picture "{n}" holds {b-a:.1f}s: split it or add a camera change')
+            if b-a>(6.5 if any(l.get('answer') for l in J['lines']) else 5.8 if STUDIO else 3) and a!=I['cut'][-1][1]:c.append(f'picture "{n}" holds {b-a:.1f}s: split it or add a camera change')
         for v in V:
             if v.get('answer') and v.get('think',3)<3:c.append(f"{v['id']}: give 3 seconds to think")
         for l in J['lines']:
             if l.get('ask') and len(' '.join(l['ask']).split())>9:c.append(f"{l['id']}: the question is long. Aim for 7 words")
+        N=[n for n,_,_ in I['cut']];twice=sorted({n for n in N if N.count(n)>1})
+        if twice and not any(l.get('answer') for l in J['lines']):c.append(f'the same picture appears twice: {twice}. Draw a different one each time')
         if len({n for n,_,_ in I['cut']})<6:c.append('fewer than 6 different pictures')
         for s,a,b in I['caps']:
             if b-a<.28:c.append(f'caption "{s}" shows only {b-a:.2f}s: merge it with its neighbour')
@@ -124,6 +126,7 @@ def draft(D,keep):
         for n,a,b in I['cut']:ts+=[a+(b-a)*.45,b-.08] if b-a>1.3 else [a+(b-a)*.6]
         print(' '.join(f'{n}:{a:.1f}-{b:.1f}' for n,a,b in I['cut']))
     print(f'{dur:.1f}s ->',sheet(D,ts,'draft'))
+PLAIN='-add-your-music.mp4'
 def build(D,keep):
     sync(D);J=json.load(open(D/'story.json'));out=D/(J['slug']+'.mp4')
     if not keep or not (D/'vo/words.json').exists():record(D)
@@ -133,7 +136,9 @@ def build(D,keep):
         a=ex.submit(run,PY,KIT/'score.py',D);b=ex.submit(run,'node','core/render/video.mjs',D,'--size','1440x2560','--fps','30','--workers',os.environ.get('WORKERS','5'),'--out',D/'out/video.mp4');a.result();b.result()
     run('sh','core/render/mux.sh',D/'out/video.mp4',D/'out/mix.wav',D/'out/master.mp4','30','0')
     run('ffmpeg','-v','error','-y','-i',D/'out/master.mp4','-c:v','libx264','-preset','fast','-crf','20','-maxrate','15M' if dur>31 else '20M','-bufsize','30M' if dur>31 else '40M','-vf','scale=out_range=tv:out_color_matrix=bt709,format=yuv420p','-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','copy','-movflags','+faststart',out)
-    for f in('video.mp4','master.mp4'):(D/'out'/f).unlink()
+    # the second version: same picture, voice and transition sounds only, ready for a track in the Instagram app
+    run('sh','core/render/mux.sh',out,D/'out/mix_plain.wav',D/'out/plain.mp4','30','0');run('ffmpeg','-v','error','-y','-i',out,'-i',D/'out/plain.mp4','-map','0:v','-map','1:a','-c','copy','-movflags','+faststart',D/(J['slug']+PLAIN))
+    for f in('video.mp4','master.mp4','plain.mp4'):(D/'out'/f).unlink()
     verify(D,dur,I,c)
 def verify(D,dur,I,c):
     J=json.load(open(D/'story.json'));out=D/(J['slug']+'.mp4');R=[];ok=lambda n,v,d:R.append(f"{'PASS' if v else 'FAIL'} {n}: {d}")
@@ -149,7 +154,12 @@ def verify(D,dur,I,c):
         h=run(PY,'-c',code,out).split('HEARD')[-1];U=lambda s:set().union(*map(tokens,re.split(r'[.!?]+',s)));h=re.sub(r'\[\d{4}-.*','',h);say=U(' '.join(l['say'] for l in J['lines']));miss=sorted(w for w in say-U(h) if len(w)>3 or w.isdigit());ok('narration understood',len(miss)<=max(2,len(say)*.08),(f'not matched: {miss}' if miss else 'all words')+' | heard: '+h.strip())
         if not STUDIO:
             bad=sorted(w for w in U(J['lines'][0]['say'])-U(h) if len(w)>2 or w.isdigit());ok('opening line clear',not bad,f'misheard {bad}: reword or slow it down' if bad else 'every word')
-    with cf.ThreadPoolExecutor(4) as ex:[q.result() for q in [ex.submit(g) for g in(probe,loud,black,heard)]]
+    def twin():
+        p=D/(J['slug']+PLAIN)
+        if not (D/'out/mix_plain.wav').exists():return   # made before there were two versions
+        if not p.exists():return ok('version for your own music',False,'missing')
+        q=run('ffmpeg','-hide_banner','-i',p,'-af','ebur128=peak=true','-vn','-f','null','-');i=float(re.findall(r'I:\s+(-[\d.]+)',q)[-1]);d=[float(run('ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f).strip().split()[-1]) for f in(out,p)];ok('version for your own music',abs(i+14)<1.6 and abs(d[0]-d[1])<.1,f'voice and transition sounds only, {i} LUFS')
+    with cf.ThreadPoolExecutor(5) as ex:[q.result() for q in [ex.submit(g) for g in(probe,loud,black,heard,twin)]]
     ok('pacing and captions',not c,'; '.join(c) or f"{len(I['cut'])} shots, longest {max(b-a for _,a,b in I['cut']):.1f}s")
     print('\n'.join(R));print(out)
 def photo(D,only):

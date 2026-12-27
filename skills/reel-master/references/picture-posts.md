@@ -19,4 +19,4 @@ Keep everything that matters between y=300 and y=1620, because the stills are cr
 - Pass the chosen result unchanged as `metadata.instagram.audio` on a post of `type: "reel"` with automatic scheduling, with `videoVolume` 0. Instagram picks which part plays.
 - Never mix a commercial track into the file itself: only Instagram's library licence covers it.
 - You can't hear tracks. Choose by title, artist and length, say so, and let the user listen first. An `originalSound` may be someone talking: don't attach one unheard.
-- Narrated reels keep their own music, so don't attach a second track to those.
+- For a narrated reel with a trending track, use the `-add-your-music.mp4` version, never the full mix.

@@ -1,6 +1,6 @@
-"""Original music, effects and voice mix, timed to vo/words.json. score.py <project>. Nothing is sampled from any recording."""
+"""Original music, effects and voice mix, timed to vo/words.json. score.py <project>. Nothing is sampled from any recording. Transition sounds: sounds.py."""
 import os,sys,json,numpy as np,soundfile as sf,soxr
-sys.path.insert(0,os.environ['LIB']+'/core/audio');import sfx;from sfx import *
+sys.path.insert(0,os.environ['LIB']+'/core/audio');import sfx;from sfx import *;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import sounds as Z
 D=sys.argv[1];J=json.load(open(D+'/story.json'));V=json.load(open(D+'/vo/words.json'));SR=sfx.SR;DUR=round((V[-1]['end']+J.get('tail',1.4))*30)/30;N=int(DUR*SR)
 rg=np.random.default_rng(sum(map(ord,J['slug']))*7919);bus=lambda:np.zeros((N+SR*4,2));f=lambda m:440*2**((m-69)/12);T=lambda d:np.arange(int(round(d*SR)))/SR
 def put(b,x,at,g=1.,pan=0.):
@@ -76,26 +76,33 @@ FX['coin']=lambda t:[put(fx,norm(sum(np.sin(2*np.pi*q*T(.5))*dk(.5,d) for q,d in
 FX['stamp']=lambda t:(put(fx,norm(thump(1,72)),t,.6),put(fx,norm(lp(noise(.09),2600)*dk(.09,.02)),t,.24))
 FX['rip']=lambda t:put(fx,norm(bp(noise(.36),900,8000)*np.linspace(.3,1,int(round(.36*SR)))*(.55+.45*np.sign(np.sin(2*np.pi*46*T(.36))))),t,.17)
 FX['down']=lambda t:put(fx,norm(np.sin(2*np.pi*np.cumsum(np.linspace(620,90,int(.55*SR)))/SR)*np.linspace(1,.1,int(.55*SR))),t,.15)
-# every transition gets its own quiet sound, unless the story already plays something there
-AUTO=dict(leak='whoosh',whipL='whoosh',whipR='whoosh',whipU='whoosh',whipD='whoosh',zoom='whoosh',pull='whoosh',spin='whoosh',slash='whoosh',page='paper',tear='rip',ink='splash',tiles='tick',glitch='blip',drop='paper',iris='pop',shutter='tick')
 def when(v,w):   # a number is seconds after the line starts; a string is a spoken word; 'end' is the end of the line
     if w=='end':return v['end']
-    if isinstance(w,str):return next((q[1] for q in v['words'] if w in q[0].lower()),v['at']+.4)
+    if isinstance(w,str):return next((q[1] for q in v['words'] if q[0].lower().strip('.,!?:;"') == w),None) or next((q[1] for q in v['words'] if w in q[0].lower()),v['at']+.4)
     return v['at']+w
-own=[when(v,w) for v in V for _,w in v.get('fx',[])]
-if os.path.exists(D+'/out/cuts.json'):
-    for name,a in json.load(open(D+'/out/cuts.json')):
-        if name in AUTO and all(abs(a-o)>.18 for o in own):FX[AUTO[name]](a+.12)
+# sounds that belong to the story (story.json fx): one whoosh at most, the same sound at most twice, never two at once, about one every 2.4 seconds
+quiz=any(v.get('answer') for v in V);cues=sorted((max(0,when(v,w)-.02),i,name) for i,v in enumerate(V) for name,w in v.get('fx',[]));keep=[]
+for t0,i,name in cues:
+    if name!='stab' and name!='sting' and not quiz and (sum(q[2]==name for q in keep)>=(1 if name.startswith('whoosh') else 2) or any(abs(q[0]-t0)<.7 for q in keep) or len(keep)>=max(4,DUR/2.4)):continue
+    keep.append((t0,i,name))
+# transitions: now and then, each time a different sound (sounds.py). "sounds": 0 in story.json = none, or a number
+tr=bus();cuts=json.load(open(D+'/out/cuts.json')) if os.path.exists(D+'/out/cuts.json') else []
+air=any(n.startswith('whoosh') for _,_,n in keep);P=Z.plan(cuts,DUR,J['slug'],[q[0] for q in keep],J.get('football',False),J.get('sounds'),(Z.SERIOUS if J.get('photo_reel') or J.get('one_voice') else ())+(('air',) if air else ()))
+for name,a in P:x=Z.make(name);put(tr,x,a+.1-Z.S[name][2]*len(x)/SR,Z.LOUD[Z.S[name][0]],.25*(-1)**len(name))
 for v in V:
     if turns:use(mood_at(v['at']))
-    for name,w in v.get('fx',[]):FX[name](max(0,when(v,w)-.02))
+    for t0,i,name in keep:
+        if V[i] is v:(FX[name](t0) if name in FX else put(fx,Z.make(name),t0-Z.S[name][2]*len(Z.make(name))/SR,Z.LOUD[Z.S[name][0]]))
     y,sr=sf.read(f"{D}/vo/{v['id']}_d.wav");put(vo,norm(compress(hp(soxr.resample(y,sr,SR),85),.2,3.2),.62)*v.get('vol',1),v['at'])
 for v in V:   # quiz lines: a tick for every second of the timer, then a bright answer
     if v.get('answer'):
         z=v['end']-.15;n=int(v.get('think',3))
         for i in range(n):FX['tick'](z+i);FX['tick'](z+i+.5);FX['heart'](z+i) if v.get('last') else None
         FX['chime'](z+n);FX['ding'](z+n);FX['hit'](z+n)
-m,e,v=mus[:N],fx[:N],vo[:N];duck=1-.5*np.clip(lp(np.abs(v).max(1),6)/.12,0,1);m=m*(.10/max(1e-6,np.sqrt((m**2).mean())))
+m,e,r,v=mus[:N],fx[:N],tr[:N],vo[:N];duck=1-.5*np.clip(lp(np.abs(v).max(1),6)/.12,0,1);m=m*(.10/max(1e-6,np.sqrt((m**2).mean())))
+r=r*(1-.45*np.clip(lp(np.abs(v).max(1),9)/.12,0,1))[:,None]   # a transition sound steps back when a word starts
 def out(name,y):
     y=y.copy();z=int(.08*SR);y[-z:]*=np.linspace(1,0,z)[:,None];sf.write(f'{D}/out/{name}.wav',np.clip(y/max(1,np.abs(y).max()/.92),-1,1),SR)
-os.makedirs(D+'/out',exist_ok=True);bed=m*duck[:,None]*.36+e*.6;out('mix',bed+v*1.25)
+# two versions: mix = everything; mix_plain = the voice and the transition sounds only (a quiz keeps its timer), so another track can go underneath
+os.makedirs(D+'/out',exist_ok=True);out('mix',m*duck[:,None]*.36+e*.6+r*.75+v*1.25);out('mix_plain',r*.75+v*1.25+(e*.6 if quiz else 0))
+json.dump([[n,round(float(a),2)] for n,a in P],open(D+'/out/sounds.json','w'));print('TRANSITION SOUNDS',len(P),'on',len(cuts),'cuts:',', '.join(f'{n} {a:.1f}s' for n,a in P))

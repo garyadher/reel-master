@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5.0 (2026-12-26)
+- 100 different transition sounds, made by code. Each video uses 5 to 10 of them, never the same one twice, with at most one whoosh in 25 seconds, and leaves most cuts silent. See `references/sounds.md`.
+- `build` saves two versions: everything, and `-add-your-music.mp4` with only the voice and transition sounds.
+- The same picture is never shown twice in a video.
+
 ## 2.4.0 (2026-12-26)
 - `"voice": "service:NAME"`: narrate a reel with your own trained or cloned voice, through any local voice service in the OpenAI speech format. See `references/own-voice.md`, which links to a free trainer.
 

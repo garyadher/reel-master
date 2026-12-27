@@ -26,7 +26,9 @@ You do need Claude (this is a Claude skill), or the [LM Studio version](https://
 | **Whole series** | A week of videos in one request, each with a different look, voice and transitions |
 
 Inside every video:
-- 19 transitions with matching sounds: page turns, ink, tears, glitch, zoom, spin and more
+- 19 transitions: page turns, ink, tears, glitch, zoom, spin and more
+- 100 transition sounds made by code, varied in every video instead of a whoosh on every cut
+- Two versions of every video: the full mix, and voice with transition sounds only, so you can add a trending track
 - Moving type, counters, charts, arrows, highlighters, confetti and countdown timers
 - About 120 ready-made drawn objects, 17 quiz rooms and 7 quiz themes. Claude can draw new ones
 - 8 narrator voices, with speed and pitch directed line by line

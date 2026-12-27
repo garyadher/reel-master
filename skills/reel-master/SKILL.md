@@ -30,6 +30,10 @@ A constant background, one text motion and one tone of voice make every reel fee
 
 Several reels: draft them all at once, then build three at a time with `WORKERS=3`.
 
+**Never show the same picture twice** in a video, not even as a close-up of itself, and don't reuse a photo from an earlier video.
+
+**Always deliver both files** that `build` saves: the full mix, and `-add-your-music.mp4` with only the voice and transition sounds.
+
 ## Story shape (45-65 words, 15-30 s)
 | Seconds | Beat |
 |---|---|
@@ -53,7 +57,7 @@ Before starting, look at the last few projects and change **all** of these: art 
 Top: `slug`, `strategy`, `voice` (Kokoro id: am_fenrir, am_puck, am_michael, af_heart, bf_emma, bf_isabella, bm_george, bm_lewis), `mood` (drive = modern beat, noir, epic, flirty, deep, parlour, arcade, wonder, low, hope, joy, gramophone), `key`, `tail` (seconds after the last word, 1.4), `style`, `lines`, `caption`, `sources`.
 `style`: `finish` (film, paper, candle, neon, clean), `cap` (duo = small plain words with big italic key words, pop, serif, tape, type, block), `punch` (zoom kick on each cut, 0.05), `ink`, `key` (highlight), `edge`, `y` (1470), `px`, `grain`, `mottle`.
 Each line: `id`, `say`, `speed` (0.95-1.2), `pitch` (semitones, -1.5 to 1), `gap` (silence after), `cap` (`"first bit|*key* word"`, 2-4 words a chunk, `null` to hide), `capY`, `music` (0-1, drop it for a quiet beat), `voice` (another speaker), `feel`, `mood` (the music changes here and stays), `vol` (0.85-1), `capStyle` (`{ink,key,edge}` for one line, when its background is dark), `fx`.
-`fx`: `["hit", 0]` seconds into the line, or `["hit", "word"]`. Names: hit, whoosh, paper, pop, tick, clock, ding, stab, sting, chime, pen, splash, rumble, wind, fire, blip, power, buzz, glass, heart, riser (ends on the moment), roll (counter), coin, stamp, rip, down. Transitions add their own quiet sound.
+`fx`: `["hit", 0]` seconds into the line, or `["hit", "word"]`. Names: hit, whoosh, paper, pop, tick, clock, ding, stab, sting, chime, pen, splash, rumble, wind, fire, blip, power, buzz, glass, heart, riser (ends on the moment), roll (counter), coin, stamp, rip, down. Don't put a whoosh on cuts: the kit adds 5 to 10 different transition sounds itself. Read `references/sounds.md`.
 Vary speed, pitch and gap from line to line: that is what stops the voice sounding flat. Exception: a tribute to a real person keeps one steady voice.
 
 **A real person, with photos** (footballer, singer, about 45 s): read `references/photos.md`.
