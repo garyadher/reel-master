@@ -60,6 +60,8 @@ Vary speed, pitch and gap from line to line: that is what stops the voice soundi
 
 **Emotion.** `feel` reshapes the melody of one line: flat, sad, tender, curious, spark, excited, peak, awe, tense, happy, warm. For a personal story, plan an arc and move everything together: sad lines slow (0.88) with long gaps and `"mood":"low"`, curious `hope`, excited 1.1 and `drive`, a silent beat (`"music":0`) before the payoff, then happy and `joy`; let the colours go from grey to bright too. Use `feel` instead of `pitch`, not both. Keep neighbouring lines in the same family so it sounds like one person. Reword anything the checker mishears.
 
+**Your own voice:** `"voice":"service:NAME"` reads the reel with a voice service on this computer (trained or cloned voice). Read `references/own-voice.md`.
+
 ## scenes.js
 Canvas 2D in 1080x1920 units; everything in `story/kit.js` is global (its comments are the reference).
 - `const hook=(t,a,b,p)=>{...}`: seconds, picture start, picture end, progress 0-1. Draw from `t` only; no `Math.random`, use `rn(seed)`.

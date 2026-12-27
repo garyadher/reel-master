@@ -5,9 +5,25 @@ if J.get('quiz'):LN[0]['quiz']=J['quiz']   # the drawing page reads words.json o
 for l in LN:
     if l.get('ask'):l['say']=' '.join(l['ask'])   # quiz: the voice always reads the whole question, exactly as shown
 os.makedirs(D+'/vo',exist_ok=True);dv=J.get('voice','bm_fable')
-json.dump([dict(id=l['id'],text=l.get('speak') or l['say'],voice=l.get('voice',dv),speed=l.get('speed',1.15),lang='en-gb' if l.get('voice',dv)[0]=='b' else 'en-us') for l in LN if l['say']],open(D+'/vo/lines.json','w'))
-r=sp.run([sys.executable,LIB+'/core/tts/tts.py',D+'/vo/lines.json',D+'/vo'],capture_output=True,text=True)
-if r.returncode:sys.exit(r.stderr[-800:])
+def service(l,cfg=[]):
+    """"voice":"service:<name>" reads the line with your own local voice service (OpenAI speech format). See references/own-voice.md"""
+    import time,urllib.request as U
+    if not cfg:
+        f=os.path.expanduser('~/.config/reel-master-voice.json');cfg.append(json.load(open(f)) if os.path.exists(f) else {})
+    url=os.environ.get('VOICE_SERVICE') or cfg[0].get('url','http://127.0.0.1:8765/v1/audio/speech');q=dict(model=cfg[0].get('model','my-voice'),voice=l.get('voice',dv).split(':',1)[1],input=l.get('speak') or l['say'],response_format='wav',speed=l.get('speed',1.0),**({'seed':l['take']} if l.get('take') and isinstance(l['take'],int) else {}))
+    for n in range(2):
+        try:r=U.urlopen(U.Request(url,json.dumps(q).encode(),{'Content-Type':'application/json'}),timeout=900);break
+        except OSError as x:
+            if n or hasattr(x,'code') or not cfg[0].get('start'):sys.exit(f"line {l['id']}: the voice service at {url} did not answer ({x}). Start it, or choose a built-in voice")
+            sp.run(cfg[0]['start'],check=False,capture_output=True)   # a list: the command and its words
+    o=f"{D}/vo/{l['id']}.wav";sp.run(['ffmpeg','-v','error','-y','-i','-','-ac','1','-ar','24000',o],input=r.read(),check=True)
+    if r.headers.get('X-Check','[]')!='[]':print(f"CHECK: {l['id']}: listen to this line, the voice service was not sure about it")
+OWN=[l for l in LN if l['say'] and l.get('voice',dv).startswith('service:')];KO=[l for l in LN if l['say'] and l not in OWN]
+json.dump([dict(id=l['id'],text=l.get('speak') or l['say'],voice=l.get('voice',dv),speed=l.get('speed',1.15),lang='en-gb' if l.get('voice',dv)[0]=='b' else 'en-us') for l in KO],open(D+'/vo/lines.json','w'))
+for l in OWN:service(l)
+if KO:
+    r=sp.run([sys.executable,LIB+'/core/tts/tts.py',D+'/vo/lines.json',D+'/vo'],capture_output=True,text=True)
+    if r.returncode:sys.exit(r.stderr[-800:])
 # feel: reshapes the melody of the line (the voice stays the same person): semitones up, melody size, end drift, lift in the middle
 FEEL=dict(flat=(-1.2,.6,-2.2,0),sad=(-2,.75,-3,.3),tender=(-.6,1,-1,.8),curious=(.2,1.35,1.8,.6),spark=(1.2,1.6,3,.8),excited=(2.2,1.6,.8,1.2),peak=(3,1.7,1.2,1.5),awe=(-.4,1.25,-.6,1.4),tense=(.6,1.2,-1.5,0),happy=(1.6,1.65,1,1.4),warm=(.2,1.35,-1,1.6))
 wrong=[l['feel'] for l in LN if l.get('feel') and l['feel'] not in FEEL]

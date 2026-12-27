@@ -21,6 +21,10 @@ def read_whole(D):
     p=D/'story.json';J=json.load(open(p));ch=False
     for l in J.get('lines',[]):
         if l.get('ask') and l.get('say')!=' '.join(l['ask']):l['say']=' '.join(l['ask']);ch=True
+    own=lambda l:str(l.get('voice',J.get('voice',''))).startswith('service:')   # your own voice: natural pace, no built-in speed-up
+    for l in J.get('lines',[]):
+        if own(l) and 'speed' not in l:l['speed']=1.0;ch=True
+    if str(J.get('voice','')).startswith('service:') and 'one_voice' not in J:J['one_voice']=True;ch=True
     if ch:json.dump(J,open(p,'w'),indent=1,ensure_ascii=False)
 def record(D):
     """voice; a quiz that runs over 30 s is read a little faster, never cut short"""

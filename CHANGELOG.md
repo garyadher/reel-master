@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.4.0 (2026-12-26)
+- `"voice": "service:NAME"`: narrate a reel with your own trained or cloned voice, through any local voice service in the OpenAI speech format. See `references/own-voice.md`.
+
 ## 2.3.0 (2026-12-26)
 - `references/photos.md`: reels about a real person with free, credited photos, one steady narrator and little-known facts.
 - `"max": 48` for a longer tribute, `"one_voice": true` for one narrator.
