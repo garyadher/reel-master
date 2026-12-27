@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.7.1 (2026-12-27)
+- Clearer, general examples in `references/hooks.md`.
+
 ## 2.7.0 (2026-12-27)
 - Real film in a reel: `scripts/film.py` searches Archive.org and Wikimedia Commons for freely licensed film, shows its scenes and cuts only the seconds you need. Draw it with `film('name',t-a)`. `draft` warns when a clip is too short or a credit is missing. See `references/film.md`.
 - Study a reel you admire: `scripts/study.py` measures its cuts, pace, opening and words from a saved file, and puts your reel beside it. See `references/study.md`.
