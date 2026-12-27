@@ -1,5 +1,5 @@
 """Directed narration. Each line in story.json has its own say, speed, pitch (semitones), gap (pause after, s) and optional voice and feel. voice.py <project>"""
-import json,os,subprocess as sp,sys,numpy as np,soundfile as sf
+import json,os,re,subprocess as sp,sys,numpy as np,soundfile as sf
 D=sys.argv[1];LIB=os.environ['LIB'];J=json.load(open(D+'/story.json'));LN=J['lines']
 if J.get('quiz'):LN[0]['quiz']=J['quiz']   # the drawing page reads words.json only
 for l in LN:
@@ -50,6 +50,23 @@ def script(say,w,a,b):
         if T[c] is None:
             e=next((x for x in range(c,len(T)) if T[x]),len(T));p=T[c-1][1] if c else a;z=T[e][0] if e<len(T) else b;g=max(.05,(z-p)/(e-c));T[c]=(p,p+g)
     return [(x,round(p,2),round(q,2)) for x,(p,q) in zip(S,T)]
+def crisp(y,sr,w,t):
+    """no dragging: a gap inside a sentence shrinks to .09 s, a gap after . ! ? to .30 s. "pauses":"keep" on a line or at the top leaves them"""
+    n=int(.01*sr);r=np.sqrt(np.array([np.mean(y[i:i+n]**2) for i in range(0,len(y)-n+1,n)])+1e-12);low=r<max(.004,.05*np.percentile(r,95));out=[];last=i=0
+    while i<len(low):
+        if not low[i]:i+=1;continue
+        j=i
+        while j<len(low) and low[j]:j+=1
+        b=[q[0] for q in w if q[1]-t<i*.01-.04];keep=.30 if b and re.search(r'[.!?]["\u201d\u2019]?$',b[-1]) else .09
+        if i and j<len(low) and (j-i)*.01>keep+.05:
+            h=int(keep/2*sr);out.append(y[last:i*n+h].copy());last=j*n-h
+        i=j
+    if not out:return y
+    out.append(y[last:].copy());f=int(.006*sr)
+    for k,z in enumerate(out):
+        if k:z[:f]*=np.linspace(0,1,f)
+        if k<len(out)-1:z[-f:]*=np.linspace(1,0,f)
+    return np.concatenate(out)
 from faster_whisper import WhisperModel
 W=WhisperModel('base.en',device='cpu',compute_type='int8');t=.25;out=[]
 for l in LN:
@@ -63,5 +80,10 @@ for l in LN:
     y,sr=sf.read(o);k=np.where(np.abs(y)>.012)[0];y=y[max(0,k[0]-int(.03*sr)):k[-1]+int(.07*sr)];sf.write(o,y,sr);d=len(y)/sr
     q,_=W.transcribe(o,word_timestamps=True);w=[(z.word.strip(),round(t+z.start,2),round(t+z.end,2)) for g in q for z in g.words]
     if l in OWN:w=script(l['say'],w,t,t+d)
-    out.append({**l,'at':round(t,3),'end':round(t+d,3),'words':w});print(f"{l['id']} {t:5.2f}-{t+d:5.2f}  {' '.join(z[0] for z in w)}");t+=d+(l.get('think',3)+l.get('show',.68)-.15 if l.get('answer') else l.get('gap',.18))   # quiz line: thinking time, then the answer
+    if l.get('pauses',J.get('pauses'))!='keep' and not l.get('answer') and y.ndim==1:
+        z=crisp(y,sr,script(l['say'],w,t,t+d) if w else [],t)
+        if len(z)<len(y):
+            y=z;sf.write(o,y,sr);d=len(y)/sr;q,_=W.transcribe(o,word_timestamps=True);w=[(z.word.strip(),round(t+z.start,2),round(t+z.end,2)) for g in q for z in g.words]
+            if l in OWN:w=script(l['say'],w,t,t+d)
+    out.append({**l,'at':round(t,3),'end':round(t+d,3),'words':w});print(f"{l['id']} {t:5.2f}-{t+d:5.2f}  {' '.join(z[0] for z in w)}");t+=d+(l.get('think',3)+l.get('show',.68)-.15 if l.get('answer') else l.get('gap',.18) if l.get('pauses',J.get('pauses'))=='keep' else min(l.get('gap',.18),.2))   # quiz line: thinking time, then the answer
 json.dump(out,open(D+'/vo/words.json','w'),indent=1)

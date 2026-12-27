@@ -74,6 +74,7 @@ Never call a book bad to win attention, never insult readers for their taste, ne
 - The second surprise comes by second 5. Order facts by surprise, not by date.
 - **Subtitles move.** Change place, font and size with the moment instead of one box in one spot: a small box for plain words, big italic for feeling, heavy capitals for the hit. Two or three looks a video, never a new one for every word. Each must be readable in a glance, clear of faces, other text and the app's buttons, and up for at least 0.3 s. In `story.json`: `"capLook":[{"y":1440,"cap":"serif","px":124},{"y":330,"cap":"block"}]`, one entry per chunk of `cap`. Seen in strong reels, not proven to raise retention.
 - Give them something to track: a route, a countdown, a running score, a list of three. People stay to see it filled in.
+- **Crisp lines, no dead air.** 4 to 10 words, one thought, no "and the... and the..." chains: "He scored an overhead kick against us. Our parents clapped." The engine cuts gaps inside a sentence to 0.1 s and leaves a short breath, 0.3 s at most, after one. `"pauses":"keep"` on a line keeps a silence you really want; one per video.
 - Each beat answers one question and opens the next with "but" or "so".
 - Keep the best proof for the last 5 seconds and let the end lead back to the first line.
 
