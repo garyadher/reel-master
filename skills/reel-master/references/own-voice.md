@@ -1,6 +1,8 @@
 # Your own voice as the narrator
 Any speech program on your computer that answers in the OpenAI format (`POST /v1/audio/speech`, returns WAV) can read a reel.
 
+**No voice yet?** The free [voice trainer](https://github.com/garyadher/instagram-video-skill/tree/main/voice-trainer) records, trains and speaks your voice on your own computer. Its voice is `service:my_voice`. Start it with `python3 start.py` before you make a reel.
+
 1. Start your voice service. The kit looks at `http://127.0.0.1:8765/v1/audio/speech`. For another address set `VOICE_SERVICE`, or write `~/.config/reel-master-voice.json`:
 ```json
 {"url": "http://127.0.0.1:8765/v1/audio/speech", "model": "my-voice", "start": ["/path/to/your/start-command", "start"]}

@@ -38,6 +38,18 @@ def perform(src,out,feel):
     for x,v in zip(T,np.clip(q,c-9,c+9)):
         u=x/d;w=c+8.5*np.tanh((v-c)*size/8.5)+up+end*max(0,(u-.55)/.45)**1.5+lift*np.sin(np.pi*u);call(new,'Add point',x,float(np.clip(100*2**(w/12),68,480)))
     call([new,m],'Replace pitch tier');call(m,'Get resynthesis (overlap-add)').save(out,'WAV');return True
+def script(say,w,a,b):
+    """the words of the script with the times that were heard: captions show what you wrote, even if a name was misheard"""
+    import difflib,re
+    S=say.split();n=lambda x:re.sub(r"[^a-z0-9]","",x.lower());X=[n(x) for x in S];Y=[n(x[0]) for x in w];T=[None]*len(S)
+    for o,i,j,k,m in difflib.SequenceMatcher(None,X,Y,False).get_opcodes():
+        if o=='delete' or i==j:continue
+        q=[len(x) or 1 for x in X[i:j]];s0,s1=w[k][1],w[m-1][2]
+        for c in range(i,j):T[c]=(w[k+c-i][1],w[k+c-i][2]) if j-i==m-k else (s0+(s1-s0)*sum(q[:c-i])/sum(q),s0+(s1-s0)*sum(q[:c-i+1])/sum(q))
+    for c in range(len(T)):   # a word nobody heard shares the space between its neighbours
+        if T[c] is None:
+            e=next((x for x in range(c,len(T)) if T[x]),len(T));p=T[c-1][1] if c else a;z=T[e][0] if e<len(T) else b;g=max(.05,(z-p)/(e-c));T[c]=(p,p+g)
+    return [(x,round(p,2),round(q,2)) for x,(p,q) in zip(S,T)]
 from faster_whisper import WhisperModel
 W=WhisperModel('base.en',device='cpu',compute_type='int8');t=.25;out=[]
 for l in LN:
@@ -50,5 +62,6 @@ for l in LN:
     s=2**(sem/12);o=f"{D}/vo/{l['id']}_d.wav";sp.run(['ffmpeg','-v','error','-y','-i',src,'-af',f'asetrate={24000*s:.0f},aresample=48000,atempo={1/s:.5f}',o],check=True)
     y,sr=sf.read(o);k=np.where(np.abs(y)>.012)[0];y=y[max(0,k[0]-int(.03*sr)):k[-1]+int(.07*sr)];sf.write(o,y,sr);d=len(y)/sr
     q,_=W.transcribe(o,word_timestamps=True);w=[(z.word.strip(),round(t+z.start,2),round(t+z.end,2)) for g in q for z in g.words]
+    if l in OWN:w=script(l['say'],w,t,t+d)
     out.append({**l,'at':round(t,3),'end':round(t+d,3),'words':w});print(f"{l['id']} {t:5.2f}-{t+d:5.2f}  {' '.join(z[0] for z in w)}");t+=d+(l.get('think',3)+l.get('show',.68)-.15 if l.get('answer') else l.get('gap',.18))   # quiz line: thinking time, then the answer
 json.dump(out,open(D+'/vo/words.json','w'),indent=1)
