@@ -64,6 +64,8 @@ Each line: `id`, `say`, `speed` (0.95-1.2), `pitch` (semitones, -1.5 to 1), `gap
 `fx`: `["hit", 0]` seconds into the line, or `["hit", "word"]`. Names: hit, whoosh, paper, pop, tick, clock, ding, stab, sting, chime, pen, splash, rumble, wind, fire, blip, power, buzz, glass, heart, riser (ends on the moment), roll (counter), coin, stamp, rip, down. Don't put a whoosh on cuts: the kit adds 5 to 10 different transition sounds itself. Read `references/sounds.md`.
 Vary speed, pitch and gap from line to line: that is what stops the voice sounding flat. Exception: a tribute to a real person keeps one steady voice.
 
+**Several openings to test** (when the user wants to test hooks, or their notes ask for it): `"openings"` in story.json builds the same reel with 2 or 3 first lines for Instagram trial reels. Read `references/openings.md`.
+
 **A real person, with photos** (footballer, singer, about 45 s): read `references/photos.md`.
 
 **Emotion.** `feel` reshapes the melody of one line: flat, sad, tender, curious, spark, excited, peak, awe, tense, happy, warm. For a personal story, plan an arc and move everything together: sad lines slow (0.88) with long gaps and `"mood":"low"`, curious `hope`, excited 1.1 and `drive`, a silent beat (`"music":0`) before the payoff, then happy and `joy`; let the colours go from grey to bright too. Use `feel` instead of `pitch`, not both. Keep neighbouring lines in the same family so it sounds like one person. Reword anything the checker mishears.

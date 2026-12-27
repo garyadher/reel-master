@@ -18,10 +18,12 @@ def service(l,cfg=[]):
             sp.run(cfg[0]['start'],check=False,capture_output=True)   # a list: the command and its words
     o=f"{D}/vo/{l['id']}.wav";sp.run(['ffmpeg','-v','error','-y','-i','-','-ac','1','-ar','24000',o],input=r.read(),check=True)
     if r.headers.get('X-Check','[]')!='[]':print(f"CHECK: {l['id']}: listen to this line, the voice service was not sure about it")
+KEPT=[k for k in os.environ.get('KEEP_LINES','').split(',') if k and os.path.exists(f'{D}/vo/{k}.wav')]   # lines already recorded: the body of a reel stays the same when only the opening changes
 OWN=[l for l in LN if l['say'] and l.get('voice',dv).startswith('service:')];KO=[l for l in LN if l['say'] and l not in OWN]
-json.dump([dict(id=l['id'],text=l.get('speak') or l['say'],voice=l.get('voice',dv),speed=l.get('speed',1.15),lang='en-gb' if l.get('voice',dv)[0]=='b' else 'en-us') for l in KO],open(D+'/vo/lines.json','w'))
-for l in OWN:service(l)
-if KO:
+json.dump([dict(id=l['id'],text=l.get('speak') or l['say'],voice=l.get('voice',dv),speed=l.get('speed',1.15),lang='en-gb' if l.get('voice',dv)[0]=='b' else 'en-us') for l in KO if l['id'] not in KEPT],open(D+'/vo/lines.json','w'))
+for l in OWN:
+    if l['id'] not in KEPT:service(l)
+if any(l['id'] not in KEPT for l in KO):
     r=sp.run([sys.executable,LIB+'/core/tts/tts.py',D+'/vo/lines.json',D+'/vo'],capture_output=True,text=True)
     if r.returncode:sys.exit(r.stderr[-800:])
 # feel: reshapes the melody of the line (the voice stays the same person): semitones up, melody size, end drift, lift in the middle

@@ -4,6 +4,7 @@ open                       lessons still open. Read them BEFORE writing the next
 measure <project|mp4>      numbers anyone can check + out/flow.jpg (2 pictures a second) to look at
 log <project>              save <project>/review.json to the private scorecard (refuses a lazy review)
 stats <slug> k=v ...       add real results: views reach avg_watch skip shares saves likes comments follows, drop="0:05 logo"
+trial <slug> 1 views=210 skip=62 watch=9 shares=3   results of one opening; with two or more it names the winner
 board                      every video: own score beside real results
 The scorecard holds private statistics. It lives in $REEL_SCORECARD, or ~/reel-scorecard, never in a shared repository.
 See references/improve.md for the scores and what they mean."""
@@ -88,6 +89,19 @@ def stats(slug,kv):
         if '=' not in q:sys.exit(f'use name=value, not {q}')
         k,x=q.split('=',1);s[k]=float(x.replace(',','')) if re.fullmatch(r'[\d.,]+',x) else x
     s['read_on']=str(datetime.date.today());save(B);print(slug,s)
+def trial(slug,n,kv):
+    """three openings of one reel, tested as trial reels. A small gap on a few hundred views is luck, so it says when nobody has won"""
+    slug=re.sub(r'-opening-\d+$','',slug);B=load();T=B['videos'].setdefault(slug,{}).setdefault('trials',{});s=T.setdefault(str(int(n)),{})
+    for q in kv:
+        if '=' not in q:sys.exit(f'use name=value, not {q}')
+        k,x=q.split('=',1);s[k]=float(x.replace(',','').rstrip('%'))
+    save(B);R=[]
+    for k,v in sorted(T.items()):
+        w=v.get('views') or 0;print(f"opening {k}: {int(w):,} views, skipped {v.get('skip','?')}%, watched {v.get('watch','?')} s, shares per 100 views {100*v['shares']/w:.1f}" if w and 'shares' in v else f'opening {k}: {v}')
+        if w and 'skip' in v:R.append((v['skip'],w,k))
+    if len(R)<2:return print('Add views and skip for another opening to compare.')
+    R.sort();(a,m,i),(b,w,j)=R[:2];gap=196*((a/100*(1-a/100)/m+b/100*(1-b/100)/w)**.5)
+    print(f'WINNER: opening {i}. Its skip rate is {b-a:.0f} points lower than the next best.' if b-a>=gap else f'TOO CLOSE: opening {i} leads by {b-a:.0f} points, but with so few views {gap:.0f} or more is needed to be sure. Wait for more views, or choose the one with more shares per 100 views.')
 def board():
     B=load()
     for k,v in sorted(B['videos'].items(),key=lambda q:-(q[1].get('stats',{}).get('views') or 0)):
@@ -95,5 +109,5 @@ def board():
         print(f"{k[:44]:44} score {v.get('score','-')!s:>4}  views {int(w):>9,}  shares {p('shares'):>6}  likes {p('likes'):>6}  watch {s.get('avg_watch','-')}  skip {s.get('skip','-')}  {s.get('drop','')}")
 if __name__=='__main__':
     a=sys.argv[1:]
-    if not a or a[0] not in('open','measure','log','stats','board') or (a[0] in('measure','log','stats') and len(a)<2):sys.exit(__doc__)
-    {'open':show,'board':board,'measure':lambda:measure(a[1]),'log':lambda:log(a[1]),'stats':lambda:stats(a[1],a[2:])}[a[0]]()
+    if not a or a[0] not in('open','measure','log','stats','trial','board') or (a[0] in('measure','log','stats') and len(a)<2) or (a[0]=='trial' and (len(a)<4 or not a[2].isdigit())):sys.exit(__doc__)
+    {'open':show,'board':board,'measure':lambda:measure(a[1]),'log':lambda:log(a[1]),'stats':lambda:stats(a[1],a[2:]),'trial':lambda:trial(a[1],a[2],a[3:])}[a[0]]()

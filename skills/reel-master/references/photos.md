@@ -16,3 +16,6 @@
 **The look.** Cut the person out, keep only the largest connected shape, turn it to contrasty black and white, keep one colour (the team's), and add a 12 px off-white sticker edge. Big words behind the head, never across the face. Show a wide match photo whole, in full colour, in a white frame over a blurred copy. Add one table of official statistics with its source. Change the picture once or twice a sentence, on a spoken word, always to a different picture.
 
 The LM Studio version does all of this with `find_photos`, `prepare_photos` and `create_photo_reel` (`kit/photos.py`, `kit/photo_scenes.js`).
+
+## Depth
+`depth.py install` (in the `story` or `kit` folder, 99 MB once, Depth Anything V2 Small, Apache 2.0) lets the camera move inside a whole photo: players in front slide past the crowd behind. The `action` and `place` scenes of the LM Studio photo reels then use it by themselves. `"depth": false` in story.json turns it off.

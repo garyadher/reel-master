@@ -8,6 +8,8 @@ check  re-run the checks on a finished mp4 without rendering
 build  voice, score, 1440x2560 render, mux, checks -> <project>/<slug>.mp4
 photo  picture post from "slides" in story.json -> <slug>.mp4 (silent reel, ready for an Instagram track) + slides/1.jpg.. (4:5 carousel).
        --draft makes only out/draft.jpg. See references/picture-posts.md
+A story with "openings" is built once per opening: same reel, different first line, to test as trial reels (references/openings.md)
+openings  make only the extra openings again, for a reel that is already built
 new takes --photo for the picture-post example, --quiz for the timed quiz"""
 import json,os,re,shutil,subprocess as sp,sys,concurrent.futures as cf
 from pathlib import Path
@@ -45,7 +47,32 @@ def record(D):
         for l in q:l['show']=round(min(1.1,l.get('show',.68)+spare/len(q)),2)
         json.dump(J,open(D/'story.json','w'),indent=1,ensure_ascii=False);o=run(PY,KIT/'voice.py',D).strip()
     return o
+def fit_captions(D):
+    """join captions that would flash by too quickly to read"""
+    J=json.load(open(D/'story.json'));W=json.load(open(D/'vo/words.json'));changed=False
+    for l,w in zip(J['lines'],W):
+        if not l.get('cap'):continue
+        C=l['cap'].split('|');i=0
+        while len(C)>1 and i<len(C):
+            k=sum(len(c.split()) for c in C[:i]);n=len(C[i].split());T=w['words']
+            if sum(len(c.split()) for c in C)!=len(T):break
+            t=(T[k+n][1] if k+n<len(T) else T[-1][2])-T[k][1]
+            if t<.34:
+                j=i+1 if i+1<len(C) else i-1;a,b=min(i,j),max(i,j)
+                if len((C[a]+C[b]).replace('*',''))<=30:C[a:b+1]=[C[a]+' '+C[b]];changed=True;i=a;continue
+            i+=1
+        l['cap']=w['cap']='|'.join(C)
+    if changed:json.dump(J,open(D/'story.json','w'),indent=1,ensure_ascii=False);json.dump(W,open(D/'vo/words.json','w'),ensure_ascii=False)
+def depths(D):
+    """a depth map for every whole photo, so the camera can move inside it. Skipped without the free model (depth.py install) or with "depth": false"""
+    p=D/'story.json';J=json.load(open(p));old=J.get('depths');J.pop('depths',None);f=KIT/'depth.py';model=Path(os.environ.get('REEL_DEPTH') or Path.home()/'.cache/reel-depth/depth-v2-small.onnx')
+    if J.get('photo_reel') and J.get('depth')!=False and f.exists() and model.exists():
+        P={k:(D/u,D/'photos'/f'{k}_depth.png') for k,u in (J.get('photos') or {}).items() if k.endswith('_full') and (D/u).exists()};todo=[q for q in P.values() if not q[1].exists() or q[1].stat().st_mtime<q[0].stat().st_mtime]
+        if todo:run(PY,f,'map',*[z for q in todo for z in q],ok=False)
+        J['depths']={k:f'photos/{q[1].name}' for k,q in P.items() if q[1].exists()}
+    if J.get('depths')!=old:json.dump(J,open(p,'w'),indent=1,ensure_ascii=False)
 def sync(D):
+    depths(D)
     for f in('kit.js','finish.js','d3.js','three.module.min.js','objects.js','quiz.js','index.html')+(('scenes.js','my_objects.js') if STUDIO else ()):shutil.copy(KIT/f,D/f)
     if (KIT/'photo_scenes.js').exists() and json.load(open(D/'story.json')).get('photo_reel'):shutil.copy(KIT/'photo_scenes.js',D/'scenes.js')   # real photos of a public figure
     read_whole(D)
@@ -132,6 +159,41 @@ def versions(J):
     f=Path.home()/'.config/reel-master.json';v=J.get('versions') or (json.load(open(f)).get('versions') if f.exists() else None) or 'both'
     if v not in('both','plain','music'):sys.exit(f'versions must be both, plain or music, not {v}')
     return v
+PLAN="""HOW TO TEST THE OPENINGS
+1. Post opening 1 as a trial reel today, opening 2 tomorrow and opening 3 the day after, at the same time of day. Use the same caption and the same music for all.
+2. Switch automatic sharing off (choose manual), so none of them reaches your followers before you have compared.
+3. Look at each one 48 hours after it was posted. The lowest skip rate wins. If two are close, take the one with more shares per 100 views, then the longer watch time.
+4. Open the winner and tap Share to everyone. Leave the others as trials. Share only one: followers should not see the same reel twice.
+"""
+def openings(D):
+    """the same reel with other first lines. Each entry: {"family":"...", "lines":[...], "replace":1}. Lines need only say, cap, shots and what differs; the rest comes from the line they replace. Every other line keeps its recording"""
+    J=json.load(open(D/'story.json'));O=J.get('openings') or [];base=J['lines'];made=[]
+    if not O:return
+    shutil.rmtree(D/'openings',ignore_errors=True)
+    for n,o in enumerate(O,2):
+        E=D/'openings'/str(n);shutil.copytree(D,E,ignore=shutil.ignore_patterns('openings','out','vo','*.mp4','log.txt','status.json'));(E/'vo').mkdir();L=[];cut=int(o.get('replace',len(o['lines'])));k=0
+        for i,l in enumerate(o['lines']):
+            b={q:v for q,v in base[min(i,len(base)-1)].items() if q not in('say','speak','cap','capLook','shots','fx','take','quiz','nth')};L.append({**b,'id':base[i]['id'] if i<cut else f"{base[0]['id']}x{i}",**l,'nth':k});k+=len(l.get('shots') or [])
+        k=0;rest=[]
+        for i,l in enumerate(base):
+            if i>=cut:rest.append({**l,'nth':k})   # the body keeps its own transitions
+            k+=len(l.get('shots') or [])
+        for l in rest:
+            w=D/'vo'/f"{l['id']}.wav"
+            if w.exists():shutil.copy(w,E/'vo')
+        q={**J,'lines':L+rest,'max':J.get('max',30)+1};q.pop('openings');json.dump(q,open(E/'story.json','w'),indent=1,ensure_ascii=False)
+        os.environ['KEEP_LINES']=','.join(l['id'] for l in rest)
+        try:run(PY,KIT/'voice.py',E)
+        finally:os.environ.pop('KEEP_LINES')
+        if J.get('photo_reel'):fit_captions(E)
+        made.append((n,E))
+    def one(q):
+        n,E=q;r=sp.run([sys.executable,__file__,'build',str(E),'--keep-voice'],capture_output=True,text=True);o=[]
+        for end in('.mp4',PLAIN):
+            f=E/(J['slug']+end);t=D/f"{J['slug']}-opening-{n}{end}";t.unlink(missing_ok=True)
+            if f.exists():shutil.move(f,t);o.append(str(t))
+        return '\n'.join(re.sub(r'^(PASS|FAIL) ',rf'\1 opening {n}, ',l) for l in r.stdout.splitlines() if l[:4] in('PASS','FAIL')) + ('' if o and not r.returncode else f'\nFAIL opening {n}, video: '+(r.stderr or r.stdout)[-400:].replace('\n',' ')) + ''.join('\n'+t for t in o)
+    with cf.ThreadPoolExecutor(2) as ex:print('\n'.join(ex.map(one,made)))
 def build(D,keep):
     sync(D);J=json.load(open(D/'story.json'));out=D/(J['slug']+'.mp4')
     if not keep or not (D/'vo/words.json').exists():record(D)
@@ -145,7 +207,7 @@ def build(D,keep):
     if versions(J)=='both':run('sh','core/render/mux.sh',out,D/'out/mix_plain.wav',D/'out/plain.mp4','30','0');run('ffmpeg','-v','error','-y','-i',out,'-i',D/'out/plain.mp4','-map','0:v','-map','1:a','-c','copy','-movflags','+faststart',D/(J['slug']+PLAIN))
     else:(D/(J['slug']+PLAIN)).unlink(missing_ok=True)   # no old second version next to a new video
     for f in('video.mp4','master.mp4','plain.mp4'):(D/'out'/f).unlink(missing_ok=True)
-    verify(D,dur,I,c)
+    verify(D,dur,I,c);openings(D)
 def verify(D,dur,I,c):
     J=json.load(open(D/'story.json'));out=D/(J['slug']+'.mp4');R=[];ok=lambda n,v,d:R.append(f"{'PASS' if v else 'FAIL'} {n}: {d}")
     def probe():
@@ -202,6 +264,7 @@ if __name__=='__main__':
     elif cmd=='draft':draft(D,keep)
     elif cmd=='look':sync(D);print(sheet(D,[float(q) for q in sys.argv[3:] if q[0]!='-'],'look'))
     elif cmd=='build':build(D,keep)
+    elif cmd=='openings':sync(D);openings(D)
     elif cmd=='photo':photo(D,'--draft' in sys.argv)
     elif cmd=='check':verify(D,*checks(D))
     else:sys.exit(__doc__)
