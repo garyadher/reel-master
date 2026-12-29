@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.7.2 (2026-12-28)
+- The voice is now clearly louder than every other sound. Transitions, effects and music step back while someone speaks, most of all under the first word of a line.
+- The start of a line is no longer trimmed so tightly, and a quiet first word is lifted.
+- `"sound_level"` is now 0.6 by default (it was 1.15). Set it higher for louder transitions.
+
 ## 2.7.1 (2026-12-27)
 - Clearer, general examples in `references/hooks.md`.
 

@@ -76,6 +76,20 @@ FX['coin']=lambda t:[put(fx,norm(sum(np.sin(2*np.pi*q*T(.5))*dk(.5,d) for q,d in
 FX['stamp']=lambda t:(put(fx,norm(thump(1,72)),t,.6),put(fx,norm(lp(noise(.09),2600)*dk(.09,.02)),t,.24))
 FX['rip']=lambda t:put(fx,norm(bp(noise(.36),900,8000)*np.linspace(.3,1,int(round(.36*SR)))*(.55+.45*np.sign(np.sin(2*np.pi*46*T(.36))))),t,.17)
 FX['down']=lambda t:put(fx,norm(np.sin(2*np.pi*np.cumsum(np.linspace(620,90,int(.55*SR)))/SR)*np.linspace(1,.1,int(.55*SR))),t,.15)
+def opening(y):
+    """the first word of a line is at least as strong as the rest of it, so its start is never swallowed"""
+    a=int(.30*SR);z=np.abs(y)>.012;k=int(np.argmax(z)) if z.any() else 0
+    if len(y)<k+2*a:return y
+    lo=np.sqrt((y[k:k+a]**2).mean())/max(1e-6,np.sqrt((y[z]**2).mean()))
+    if lo>=1.1:return y
+    u=min(1.8,1.1/max(lo,.1));g=np.ones(len(y));g[:k+a]=u;e=int(.1*SR);g[k+a:k+a+e]=np.linspace(u,1,len(g[k+a:k+a+e]));y=y*g;return np.where(np.abs(y)>.55,np.sign(y)*(.55+.2*np.tanh((np.abs(y)-.55)/.2)),y)
+def under(x,talk=.25,first=.12):
+    """voice first: every other sound steps back while someone speaks, most of all under the first word of a line"""
+    n=int(.05*SR);h=np.sqrt(np.convolve((vo[:N]**2).max(1)[::48],np.ones(120)/120,'same'));h=np.maximum(h,np.maximum(np.roll(h,-50),np.roll(h,-100)));g=1-(1-talk)*np.clip(np.interp(np.arange(N),np.arange(len(h))*48,h)/.03,0,1)
+    for q in V:
+        if q['words']:
+            a,b=int((q['at']-.06)*SR),int((q['at']+.32)*SR);i=np.arange(max(0,a-n),min(N,b+n));f=np.clip(np.minimum((i-(a-n))/n,((b+n)-i)/n),0,1);g[i]=np.minimum(g[i],1-(1-first)*f)
+    return x*g[:,None]
 def when(v,w):   # a number is seconds after the line starts; a string is a spoken word; 'end' is the end of the line
     if w=='end':return v['end']
     if isinstance(w,str):return next((q[1] for q in v['words'] if q[0].lower().strip('.,!?:;"') == w),None) or next((q[1] for q in v['words'] if w in q[0].lower()),v['at']+.4)
@@ -93,23 +107,22 @@ for v in V:
     if turns:use(mood_at(v['at']))
     for t0,i,name in keep:
         if V[i] is v:(FX[name](t0) if name in FX else put(fx,Z.make(name),t0-Z.S[name][2]*len(Z.make(name))/SR,Z.LOUD[Z.S[name][0]]))
-    y,sr=sf.read(f"{D}/vo/{v['id']}_d.wav");put(vo,norm(compress(hp(soxr.resample(y,sr,SR),85),.2,3.2),.62)*v.get('vol',1),v['at'])
+    y,sr=sf.read(f"{D}/vo/{v['id']}_d.wav");put(vo,opening(norm(compress(hp(soxr.resample(y,sr,SR),85),.2,3.2),.62))*v.get('vol',1),v['at'])
 for v in V:   # quiz lines: a tick for every second of the timer, then a bright answer
     if v.get('answer'):
         z=v['end']-.15;n=int(v.get('think',3))
         for i in range(n):FX['tick'](z+i);FX['tick'](z+i+.5);FX['heart'](z+i) if v.get('last') else None
         FX['chime'](z+n);FX['ding'](z+n);FX['hit'](z+n)
-m,e,r,v=mus[:N],fx[:N],tr[:N],vo[:N];duck=1-.5*np.clip(lp(np.abs(v).max(1),6)/.12,0,1);m=m*(.10/max(1e-6,np.sqrt((m**2).mean())))
-r=r*(1-.45*np.clip(lp(np.abs(v).max(1),9)/.12,0,1))[:,None]   # a transition sound steps back when a word starts
+m,e,r,v=mus[:N],fx[:N],tr[:N],vo[:N];m=m*(.10/max(1e-6,np.sqrt((m**2).mean())))
 def out(name,y):
     y=y.copy();z=int(.08*SR);y[-z:]*=np.linspace(1,0,z)[:,None];sf.write(f'{D}/out/{name}.wav',np.clip(y/max(1,np.abs(y).max()/.92),-1,1),SR)
 soft=lambda y:np.where(np.abs(y)>.7,np.sign(y)*(.7+.22*np.tanh((np.abs(y)-.7)/.22)),y)   # rounds off the peaks, so a loud sound never pushes the voice down
 def strong():
-    """transitions for the version without music: each one as loud as the voice where a phone speaker can play it, so it is still heard under a track added later. "sound_level" in story.json: 1 = as loud as the voice"""
-    h=int(.08*SR);pk=lambda y:max(1e-6,max(np.sqrt((y[i:i+h]**2).mean()) for i in range(0,max(1,len(y)-h),h//2)));q=hp(v.max(1)*1.25,250);w=[np.sqrt((q[i:i+h]**2).mean()) for i in range(0,len(q)-h,h)];goal=np.percentile([z for z in w if z>.01] or [.1],85)*float(J.get('sound_level',1.15));b=bus()
+    """transitions for the version without music: the voice is always clearly the loudest thing; a transition is measured where a phone speaker can play it, and steps back under words. "sound_level" in story.json: 1 = as loud as the voice, .6 is standard"""
+    h=int(.08*SR);pk=lambda y:max(1e-6,max(np.sqrt((y[i:i+h]**2).mean()) for i in range(0,max(1,len(y)-h),h//2)));q=hp(v.max(1)*1.25,250);w=[np.sqrt((q[i:i+h]**2).mean()) for i in range(0,len(q)-h,h)];goal=np.percentile([z for z in w if z>.01] or [.1],85)*float(J.get('sound_level',.6));b=bus()
     for name,a in P:
         x=Z.make(name);x=soft(x*min(goal/pk(hp(x,250)),2.6/max(1e-6,np.abs(x).max())));put(b,x,a+.1-Z.S[name][2]*len(x)/SR,1.,.25*(-1)**len(name))
-    return b[:N]*(1-.12*np.clip(lp(np.abs(v).max(1),9)/.12,0,1))[:,None]
+    return under(b[:N],.35)
 # two versions: mix = everything; mix_plain = the voice and the transition sounds only (a quiz keeps its timer), so another track can go underneath
-os.makedirs(D+'/out',exist_ok=True);out('mix',m*duck[:,None]*.36+e*.6+r*.75+v*1.25);out('mix_plain',soft(strong()+v*1.25+(e*.6 if quiz else 0)))
+os.makedirs(D+'/out',exist_ok=True);out('mix',under(m*.36,.4,.4)+under(e*.45+r*.75)+v*1.25);out('mix_plain',soft(strong()+v*1.25+(under(e*.42) if quiz else 0)))
 json.dump([[n,round(float(a),2)] for n,a in P],open(D+'/out/sounds.json','w'));print('TRANSITION SOUNDS',len(P),'on',len(cuts),'cuts:',', '.join(f'{n} {a:.1f}s' for n,a in P))

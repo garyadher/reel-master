@@ -79,7 +79,8 @@ for l in LN:
         if perform(src,src[:-4]+'_p.wav',l['feel']):src=src[:-4]+'_p.wav'
         else:sem+=FEEL[l['feel']][0]
     s=2**(sem/12);o=f"{D}/vo/{l['id']}_d.wav";sp.run(['ffmpeg','-v','error','-y','-i',src,'-af',f'asetrate={24000*s:.0f},aresample=48000,atempo={1/s:.5f}',o],check=True)
-    y,sr=sf.read(o);k=np.where(np.abs(y)>.012)[0];y=y[max(0,k[0]-int(.03*sr)):k[-1]+int(.07*sr)];sf.write(o,y,sr);d=len(y)/sr
+    y,sr=sf.read(o);k=np.where(np.abs(y)>.012)[0];q0=max(0,k[0]-int(.12*sr));q1=q0+int(np.argmax(np.abs(y[q0:k[0]+1])>.003));y=y[max(0,q1-int(.03*sr)):k[-1]+int(.07*sr)]   # a soft first sound (f, th, s, h) is kept
+    sf.write(o,y,sr);d=len(y)/sr
     q,_=W.transcribe(o,word_timestamps=True);w=[(z.word.strip(),round(t+z.start,2),round(t+z.end,2)) for g in q for z in g.words]
     if l in OWN:w=script(l['say'],w,t,t+d)
     if l.get('pauses',J.get('pauses'))!='keep' and not l.get('answer') and y.ndim==1:
