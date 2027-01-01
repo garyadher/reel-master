@@ -51,7 +51,7 @@ const rooms={
 };
 const panel=(X,Y,w,h)=>shadow(()=>{const p=TH.paper,k=TH.panel;if(k=='parchment'){const q=[],n=14;for(let i=0;i<=n;i++)q.push([X-w/2+w*i/n,Y-h/2+7*(rn(i)-.5)*2]);for(let i=n;i>=0;i--)q.push([X-w/2+w*i/n,Y+h/2+7*(rn(i+40)-.5)*2]);P(q,V2(p,Y-h/2,Y+h/2));return}
   R(X-w/2,Y-h/2,w,h,V2(p,Y-h/2,Y+h/2),k=='glass'?40:k=='plate'?6:16);x.shadowColor='transparent';const ln=k=='slate'?'#8a5a34':TH.gold;if(k=='slate')R(X-w/2,Y-h/2,w,h,null,14,ln,16);else R(X-w/2+12,Y-h/2+12,w-24,h-24,null,k=='glass'?30:8,ln,k=='plate'?6:4);if(k=='ticket')for(const d of[-1,1])O(X+d*w/2,Y,26,TH.ink)},40,18);
-const LV=['#7fd08a','#ffd75e','#ffa63d','#ff6a3d','#ff3b4e'];
+const LV=['#7fd08a','#ffd75e','#ffa63d','#ff7d55','#ff97a0'];
 function hud(id,n,t,a){const{v,t0,t1}=quizT(id),k=eo(sg(t,a-.02,a+.32)),r=sg(t,t1,t1+.3),f=TH.f;S(()=>{const g=x.createLinearGradient(0,0,0,760);g.addColorStop(0,'rgba(5,4,14,.72)');g.addColorStop(1,'rgba(5,4,14,0)');x.fillStyle=g;x.fillRect(0,0,W,760)});shade(.38,0);
   for(let i=0;i<5;i++)mark(540+(i-2)*96,236,.86,t,i,i<n-1?1:i==n-1?sg(t,a+.1,a+.35):0);
   S(()=>{x.translate(0,(1-k)*-90);x.globalAlpha=k;setF(48,f);x.letterSpacing='2px';const s=n+'. '+v.level,w=x.measureText(s).width+76;R(540-w/2,342,w,74,LV[n-1],37);T(s,540,395,48,'#20120a',f,'center',2)});

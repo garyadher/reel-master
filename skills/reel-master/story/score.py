@@ -113,6 +113,11 @@ for v in V:   # quiz lines: a tick for every second of the timer, then a bright 
         z=v['end']-.15;n=int(v.get('think',3))
         for i in range(n):FX['tick'](z+i);FX['tick'](z+i+.5);FX['heart'](z+i) if v.get('last') else None
         FX['chime'](z+n);FX['ding'](z+n);FX['hit'](z+n)
+def push(y,amount):
+    """"voice_push" in story.json (0-1): softens only the sharpest peaks of the voice, 5 ms ahead of them, so the levelling at the end can leave the words louder"""
+    from scipy.ndimage import maximum_filter1d,uniform_filter1d
+    a=np.abs(y).max(1);top=a.max();n=int(.005*SR)*2+1;lim=top*(1-.5*amount);g=np.minimum(1,lim/np.maximum(maximum_filter1d(a,n),1e-6));return y*uniform_filter1d(g,n)[:,None]*(top/lim)
+if J.get('voice_push'):vo=push(vo,float(J['voice_push']))
 m,e,r,v=mus[:N],fx[:N],tr[:N],vo[:N];m=m*(.10/max(1e-6,np.sqrt((m**2).mean())))
 def out(name,y):
     y=y.copy();z=int(.08*SR);y[-z:]*=np.linspace(1,0,z)[:,None];sf.write(f'{D}/out/{name}.wav',np.clip(y/max(1,np.abs(y).max()/.92),-1,1),SR)
